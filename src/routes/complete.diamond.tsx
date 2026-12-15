@@ -21,7 +21,7 @@ export const Route = createFileRoute("/complete/diamond")({
   },
   head: () => ({
     meta: [
-      { title: "Diamond Elite Access Confirmed | One Page Plan" },
+      { title: "Diamond: The Family Money Council Confirmed | OnePagePlan" },
       { name: "robots", content: "noindex, nofollow" },
     ],
   }),

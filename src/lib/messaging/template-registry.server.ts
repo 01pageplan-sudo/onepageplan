@@ -115,10 +115,10 @@ Milan Dodhia`,
     key: "gold_confirmation_email",
     channel: "email",
     category: "transactional",
-    subject: "Welcome to Gold Master Access",
+    subject: "Welcome to Gold: The Wealth Decision System",
     body: `Hello {{first_name}},
 
-Your enrollment in Gold Master Access is confirmed.
+Your enrollment in Gold: The Wealth Decision System is confirmed.
 
 Amount Paid: {{amount_paid}}
 Entitlements: Includes Lifetime Gold Access and Lifetime Silver Access.
@@ -137,10 +137,10 @@ Milan Dodhia`,
     key: "diamond_confirmation_email",
     channel: "email",
     category: "transactional",
-    subject: "Welcome to Diamond Elite Access",
+    subject: "Welcome to Diamond: The Family Money Council",
     body: `Hello {{first_name}},
 
-Your Diamond Elite Access enrollment is confirmed.
+Your Diamond: The Family Money Council enrollment is confirmed.
 
 Amount Paid: {{amount_paid}}
 Diamond Term: Lifetime access.
@@ -318,7 +318,7 @@ Milan Dodhia`,
     subject: "2 days left: Gold Completer special upgrade price",
     body: `Hello {{first_name}},
 
-Two days left to upgrade to Gold Master Access at {{gold_price}} instead of the standard ₹24,000.
+Two days left to upgrade to Gold: The Wealth Decision System at {{gold_price}} instead of the standard ₹24,000.
 
 Your deadline is {{gold_deadline}}.
 

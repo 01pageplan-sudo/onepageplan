@@ -21,7 +21,7 @@ export const Route = createFileRoute("/complete/gold")({
   },
   head: () => ({
     meta: [
-      { title: "Gold Master Access Confirmed | One Page Plan" },
+      { title: "Gold: The Wealth Decision System Confirmed | OnePagePlan" },
       { name: "robots", content: "noindex, nofollow" },
     ],
   }),

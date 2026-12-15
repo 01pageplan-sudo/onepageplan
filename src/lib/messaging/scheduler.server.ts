@@ -311,8 +311,8 @@ export async function handlePaymentFailedOrAbandoned(payload: {
   const productNameMap: Record<string, string> = {
     money_reality_check: "Money Reality Check",
     silver: "The Calm Money System (Silver)",
-    gold: "Gold Master Access",
-    diamond: "Diamond Elite Access",
+    gold: "Gold: The Wealth Decision System",
+    diamond: "Diamond: The Family Money Council",
   };
   const prodName = productNameMap[payload.product] || payload.product;
 

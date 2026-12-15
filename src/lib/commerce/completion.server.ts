@@ -211,9 +211,9 @@ export async function getRenderedCompletionPage(
   const productNames: Record<ProductId, string> = {
     money_reality_check: "Money Reality Check",
     silver: "The Calm Money System (Silver)",
-    gold: "Gold Master Access",
-    diamond: "Diamond Elite Access",
-    diamond_renewal: "Diamond Elite Access (Renewal)",
+    gold: "Gold: The Wealth Decision System",
+    diamond: "Diamond: The Family Money Council",
+    diamond_renewal: "Diamond: The Family Money Council (Renewal)",
   };
 
   const productName = productNames[order.product_id as ProductId] || order.product_id;

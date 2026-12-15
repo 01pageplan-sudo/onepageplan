@@ -4,11 +4,11 @@ import { CheckoutView } from "@/components/commerce/CheckoutView";
 export const Route = createFileRoute("/checkout/gold")({
   head: () => ({
     meta: [
-      { title: "Checkout: The Calm Money System (Gold) | The One Page Plan" },
+      { title: "Checkout: Gold: The Wealth Decision System | OnePagePlan" },
       {
         name: "description",
         content:
-          "Lifetime Gold and Silver access with advanced financial education and guided implementation.",
+          "Deepen your financial knowledge and develop the skills to independently evaluate investments, assess risks, manage debt and understand taxation. Get lifetime access to 12 in-depth courses with 57 focused lessons, practical frameworks and exercises to apply to your own finances.",
       },
       { name: "robots", content: "noindex, nofollow" },
     ],

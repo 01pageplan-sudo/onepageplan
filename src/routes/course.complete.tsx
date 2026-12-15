@@ -319,7 +319,7 @@ function CourseCompletePage() {
 
           <div className="space-y-1">
             <h2 className="text-lg font-bold text-gray-900">
-              Upgrade to Gold Master Access
+              Upgrade to Gold: The Wealth Decision System
             </h2>
             <p className="text-xs text-gray-600 leading-relaxed">
               Silver completers qualify for the special upgrade price of{" "}

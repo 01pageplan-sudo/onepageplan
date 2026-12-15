@@ -196,7 +196,7 @@ export function getDefaultTemplateForSlug(slug: string): string {
     case "gold":
       return baseLayout(
         "Gold Membership Confirmed",
-        `<h1>Welcome to Gold Master Access, {{first_name}}</h1>
+        `<h1>Welcome to Gold: The Wealth Decision System, {{first_name}}</h1>
 <p>Your enrollment in <strong>{{product_name}}</strong> is confirmed. Includes Lifetime Gold Access and Lifetime Silver Access.</p>
 
 <div class="info-list">
@@ -214,7 +214,7 @@ export function getDefaultTemplateForSlug(slug: string): string {
     case "diamond":
       return baseLayout(
         "Diamond Membership Confirmed",
-        `<h1>Welcome to Diamond Elite, {{first_name}}</h1>
+        `<h1>Welcome to Diamond: The Family Money Council, {{first_name}}</h1>
 <p>Your enrollment in <strong>{{product_name}}</strong> is confirmed. Includes lifetime Diamond, Gold and Silver access.</p>
 
 <div class="info-list">

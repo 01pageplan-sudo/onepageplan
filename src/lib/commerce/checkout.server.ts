@@ -180,22 +180,23 @@ export const getCheckoutPageDataFn = createServerFn({ method: "POST" })
 • Direct access to recorded video sessions with zero expiration`;
         break;
       case "gold":
-        productTitle = "The Calm Money System (Gold)";
+        productTitle = "Gold: The Wealth Decision System";
         termDescription = "Includes Silver. Lifetime access.";
-        includedDescription = "Grants lifetime Gold access and lifetime Silver access.";
+        includedDescription =
+          "Deepen your financial knowledge and develop the skills to independently evaluate investments, assess risks, manage debt and understand taxation. Get lifetime access to 12 in-depth courses with 57 focused lessons, practical frameworks and exercises to apply to your own finances.";
         bulletsRaw = settings.gold_included_bullets || `• Includes Silver: Lifetime access
-• Advanced household money management and continuity education sessions
-• Quarterly interactive educational review sessions
-• Priority cohort positioning`;
+• 12 in-depth courses with 57 focused lessons
+• Practical frameworks and exercises for your own finances`;
         break;
       case "diamond":
       case "diamond_renewal":
-        productTitle = "The Calm Money System (Diamond)";
+        productTitle = "Diamond: The Family Money Council";
         termDescription = "Includes Silver and Gold. Lifetime access.";
-        includedDescription = "Grants lifetime Diamond, Gold and Silver access.";
+        includedDescription =
+          "Bring your entire family together around shared financial values, responsibilities and long-term goals. Get lifetime access to 10 advanced courses, structured quarterly reviews and live Council sessions with Milan, covering family finances, succession planning, wealth transfer and intergenerational financial education.";
         bulletsRaw = settings.diamond_included_bullets || `• Includes Silver and Gold: Lifetime access
-• Lifetime Diamond advanced educational programme access
-• Advanced estate, continuity and tax awareness learning modules`;
+• 10 advanced courses with lifetime access
+• Structured quarterly reviews and live Council sessions with Milan`;
         break;
     }
 

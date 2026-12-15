@@ -4,11 +4,11 @@ import { CheckoutView } from "@/components/commerce/CheckoutView";
 export const Route = createFileRoute("/checkout/diamond")({
   head: () => ({
     meta: [
-      { title: "Checkout: The Calm Money System (Diamond) | The One Page Plan" },
+      { title: "Checkout: Diamond: The Family Money Council | OnePagePlan" },
       {
         name: "description",
         content:
-          "Diamond lifetime advanced educational programme with lifetime Silver and Gold access.",
+          "Bring your entire family together around shared financial values, responsibilities and long-term goals. Get lifetime access to 10 advanced courses, structured quarterly reviews and live Council sessions with Milan, covering family finances, succession planning, wealth transfer and intergenerational financial education.",
       },
       { name: "robots", content: "noindex, nofollow" },
     ],

@@ -167,10 +167,10 @@ export function CommercePanel({ password, data, onRefresh }: CommercePanelProps)
       "• Full consolidated financial audit spreadsheet & training\n• Real return calculation model (accounting for 30% tax & inflation)\n• Nomination, MWP Act & insurance protection architecture checklist\n• The One Page Plan template your family can act on\n• Direct access to recorded video sessions with zero expiration",
     gold_included_bullets:
       data.settings?.["gold_included_bullets"] ||
-      "• Includes Silver: Lifetime access\n• Advanced household money management and continuity education sessions\n• Quarterly interactive educational review sessions\n• Priority cohort positioning",
+      "• Includes Silver: Lifetime access\n• 12 in-depth courses with 57 focused lessons\n• Practical frameworks and exercises for your own finances",
     diamond_included_bullets:
       data.settings?.["diamond_included_bullets"] ||
-      "• Includes Silver and Gold: Lifetime access\n• Lifetime Diamond advanced educational programme access\n• Advanced estate, continuity and tax awareness learning modules",
+      "• Includes Silver and Gold: Lifetime access\n• 10 advanced courses with lifetime access\n• Structured quarterly reviews and live Council sessions with Milan",
     policy_terms_markdown: data.settings?.["policy_terms_markdown"] || "",
     policy_privacy_markdown: data.settings?.["policy_privacy_markdown"] || "",
     policy_refund_markdown: data.settings?.["policy_refund_markdown"] || "",
@@ -1329,8 +1329,8 @@ export function CommercePanel({ password, data, onRefresh }: CommercePanelProps)
                 >
                   <option value="money_reality_check">Money Reality Check (12 videos)</option>
                   <option value="silver">Silver (The Calm Money System)</option>
-                  <option value="gold">Gold Master Access</option>
-                  <option value="diamond">Diamond Elite Access</option>
+                  <option value="gold">Gold: The Wealth Decision System</option>
+                  <option value="diamond">Diamond: The Family Money Council</option>
                 </select>
               </div>
               <div className="sm:col-span-2">
