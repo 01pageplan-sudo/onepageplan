@@ -1,5 +1,5 @@
 import { useNavigate } from "@tanstack/react-router";
-import { Check, Loader2, ShieldCheck } from "lucide-react";
+import { Check, Loader2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -443,10 +443,6 @@ export function RegistrationForm({
         </Button>
         <p className="text-center text-xs text-muted-foreground">
           {REGISTRATION_COPY.supportingText}
-        </p>
-        <p className="flex items-center justify-center gap-1.5 text-center text-[11px] text-muted-foreground">
-          <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-primary" />
-          <span>{REGISTRATION_COPY.privacyNote}</span>
         </p>
       </div>
     </form>
