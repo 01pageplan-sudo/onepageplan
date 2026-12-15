@@ -13,13 +13,10 @@ import { registerAttendee } from "@/lib/registration.functions";
 import { formatSessionDayMonth, isThursdayPost830PMIST, sessionDateISO } from "@/lib/session";
 import { cleanIndianMobile, isValidEmail, isValidIndianMobile } from "@/lib/validation";
 
-type DeliveryPreference = "email_and_whatsapp" | "email_only";
-
 type FieldErrors = {
   fullName?: string;
   email?: string;
   phone?: string;
-  whatsappConfirm?: string;
 };
 
 export interface RegistrationFormProps {
@@ -39,11 +36,9 @@ export function RegistrationForm({
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
-  // "Email and WhatsApp" is preselected as the preferred option,
-  // but affirmative consent is NEVER assumed from the default alone.
-  const [deliveryPreference, setDeliveryPreference] =
-    useState<DeliveryPreference>("email_and_whatsapp");
-  const [whatsappConfirmed, setWhatsappConfirmed] = useState(false);
+  // Simplified intake: WhatsApp joining-link/reminder permission defaults checked
+  // and can be unchecked anytime for email-only registration.
+  const [whatsappConfirmed, setWhatsappConfirmed] = useState(true);
   const [company, setCompany] = useState("");
 
   const [errors, setErrors] = useState<FieldErrors>({});
@@ -73,7 +68,6 @@ export function RegistrationForm({
 
   function validateForm(): boolean {
     const next: FieldErrors = {};
-    const wantsWhatsApp = deliveryPreference === "email_and_whatsapp";
 
     if (fullName.trim().length < 2) {
       next.fullName = "Please enter your full name.";
@@ -83,19 +77,15 @@ export function RegistrationForm({
     }
 
     const cleanPhone = cleanIndianMobile(phone);
-    if (wantsWhatsApp) {
+    if (whatsappConfirmed) {
       if (!cleanPhone) {
         next.phone =
-          "Enter your 10-digit mobile number for WhatsApp reminders, or select Email only.";
+          "Enter your 10-digit WhatsApp number, or untick the WhatsApp box below.";
       } else if (!isValidIndianMobile(cleanPhone)) {
         next.phone = "Enter a valid 10-digit Indian mobile number (e.g. 9820012345).";
       }
-      if (!whatsappConfirmed) {
-        next.whatsappConfirm =
-          "Please tick the box to confirm WhatsApp reminders, or choose Email only below.";
-      }
     } else if (cleanPhone && !isValidIndianMobile(cleanPhone)) {
-      next.phone = "Enter a valid 10-digit Indian mobile number, or leave blank for Email only.";
+      next.phone = "Enter a valid 10-digit Indian mobile number, or leave blank.";
     }
 
     setErrors(next);
@@ -124,9 +114,7 @@ export function RegistrationForm({
     const activeAttribution =
       Object.keys(latestAttribution).length > 0 ? latestAttribution : attribution;
 
-    // Consent is recorded ONLY after explicit affirmative checkbox confirmation.
-    const explicitWhatsAppConsent =
-      deliveryPreference === "email_and_whatsapp" && whatsappConfirmed === true;
+    const explicitWhatsAppConsent = whatsappConfirmed === true && isValidIndianMobile(cleanIndianMobile(phone));
 
     try {
       const result = await registerAttendee({
@@ -257,7 +245,6 @@ export function RegistrationForm({
   }
 
   const idPrefix = variant === "inline" ? "reg_inline" : "reg_modal";
-  const wantsWhatsApp = deliveryPreference === "email_and_whatsapp";
 
   return (
     <form onSubmit={(e) => void handleSubmit(e)} noValidate className="space-y-4">
@@ -342,176 +329,82 @@ export function RegistrationForm({
           ) : null}
         </div>
 
-        {/* Communication Preference */}
-        <fieldset className="space-y-2 pt-1">
-          <legend className="text-sm font-medium text-foreground">
-            {REGISTRATION_COPY.deliveryHeading}
-          </legend>
-          <div className="grid gap-2">
-            <label
-              className={`flex cursor-pointer items-start gap-3 rounded-lg border p-3 transition-colors ${
-                wantsWhatsApp
-                  ? "border-primary bg-primary/5"
-                  : "border-border bg-card hover:border-[var(--brass)]/60"
-              }`}
-            >
-              <input
-                type="radio"
-                name={`${idPrefix}_delivery`}
-                value="email_and_whatsapp"
-                checked={wantsWhatsApp}
-                onChange={() => {
-                  markFormStarted();
-                  setDeliveryPreference("email_and_whatsapp");
-                }}
-                className="mt-0.5 h-4 w-4 accent-[var(--primary)]"
-              />
-              <span className="leading-snug">
-                <span className="block text-sm font-semibold text-foreground">
-                  {REGISTRATION_COPY.optionEmailAndWhatsApp}
-                </span>
-                <span className="block text-xs text-muted-foreground">
-                  {REGISTRATION_COPY.optionEmailAndWhatsAppHint}
-                </span>
-              </span>
-            </label>
-
-            <label
-              className={`flex cursor-pointer items-start gap-3 rounded-lg border p-3 transition-colors ${
-                !wantsWhatsApp
-                  ? "border-primary bg-primary/5"
-                  : "border-border bg-card hover:border-[var(--brass)]/60"
-              }`}
-            >
-              <input
-                type="radio"
-                name={`${idPrefix}_delivery`}
-                value="email_only"
-                checked={!wantsWhatsApp}
-                onChange={() => {
-                  markFormStarted();
-                  setDeliveryPreference("email_only");
-                  setWhatsappConfirmed(false);
+        <div>
+          <Label htmlFor={`${idPrefix}_phone`} className="text-sm font-medium text-foreground">
+            WhatsApp mobile number{whatsappConfirmed ? "" : " (optional)"}
+          </Label>
+          <div
+            className={`mt-1.5 flex h-11 items-center overflow-hidden rounded-md border bg-card focus-within:ring-2 focus-within:ring-[var(--ring)] focus-within:ring-offset-1 ${
+              errors.phone ? "border-destructive" : "border-input"
+            }`}
+          >
+            <span className="flex h-full items-center border-r border-input bg-muted/40 px-3 text-sm font-medium text-muted-foreground">
+              +91
+            </span>
+            <input
+              id={`${idPrefix}_phone`}
+              name="phone"
+              inputMode="numeric"
+              type="tel"
+              enterKeyHint="done"
+              autoComplete="tel-national"
+              placeholder="10-digit mobile number"
+              value={phone}
+              onFocus={markFormStarted}
+              onChange={(event) => {
+                let val = event.target.value.replace(/\D/g, "");
+                if (val.startsWith("91") && val.length > 10) {
+                  val = val.slice(2);
+                }
+                val = val.replace(/^0+/, "").slice(0, 10);
+                setPhone(val);
+                if (errors.phone) {
                   setErrors((prev) => {
-                    const { phone: _p, whatsappConfirm: _w, ...rest } = prev;
+                    const { phone: _removed, ...rest } = prev;
                     return rest;
                   });
-                }}
-                className="mt-0.5 h-4 w-4 accent-[var(--primary)]"
-              />
-              <span className="leading-snug">
-                <span className="block text-sm font-semibold text-foreground">
-                  {REGISTRATION_COPY.optionEmailOnly}
-                </span>
-                <span className="block text-xs text-muted-foreground">
-                  {REGISTRATION_COPY.optionEmailOnlyHint}
-                </span>
-              </span>
-            </label>
+                }
+              }}
+              aria-invalid={Boolean(errors.phone)}
+              aria-describedby={errors.phone ? `${idPrefix}_phone_err` : undefined}
+              className="h-full w-full bg-transparent px-3 text-base outline-none sm:text-sm"
+              required={whatsappConfirmed}
+            />
           </div>
-        </fieldset>
+          {errors.phone ? (
+            <p
+              id={`${idPrefix}_phone_err`}
+              role="alert"
+              className="mt-1 text-xs text-destructive"
+            >
+              {errors.phone}
+            </p>
+          ) : null}
+        </div>
 
-        {wantsWhatsApp ? (
-          <div className="space-y-3 rounded-lg border border-[var(--brass)]/40 bg-muted/25 p-3.5">
-            <div>
-              <Label htmlFor={`${idPrefix}_phone`} className="text-sm font-medium text-foreground">
-                WhatsApp mobile number
-              </Label>
-              <div
-                className={`mt-1.5 flex h-11 items-center overflow-hidden rounded-md border bg-card focus-within:ring-2 focus-within:ring-[var(--ring)] focus-within:ring-offset-1 ${
-                  errors.phone ? "border-destructive" : "border-input"
-                }`}
-              >
-                <span className="flex h-full items-center border-r border-input bg-muted/40 px-3 text-sm font-medium text-muted-foreground">
-                  +91
-                </span>
-                <input
-                  id={`${idPrefix}_phone`}
-                  name="phone"
-                  inputMode="numeric"
-                  type="tel"
-                  enterKeyHint="done"
-                  autoComplete="tel-national"
-                  placeholder="10-digit mobile number"
-                  value={phone}
-                  onFocus={markFormStarted}
-                  onChange={(event) => {
-                    let val = event.target.value.replace(/\D/g, "");
-                    if (val.startsWith("91") && val.length > 10) {
-                      val = val.slice(2);
-                    }
-                    val = val.replace(/^0+/, "").slice(0, 10);
-                    setPhone(val);
-                    if (errors.phone) {
-                      setErrors((prev) => {
-                        const { phone: _removed, ...rest } = prev;
-                        return rest;
-                      });
-                    }
-                  }}
-                  aria-invalid={Boolean(errors.phone)}
-                  aria-describedby={errors.phone ? `${idPrefix}_phone_err` : undefined}
-                  className="h-full w-full bg-transparent px-3 text-base outline-none sm:text-sm"
-                  required
-                />
-              </div>
-              {errors.phone ? (
-                <p
-                  id={`${idPrefix}_phone_err`}
-                  role="alert"
-                  className="mt-1 text-xs text-destructive"
-                >
-                  {errors.phone}
-                </p>
-              ) : null}
-            </div>
-
-            <div>
-              <label className="flex cursor-pointer items-start gap-2.5 text-xs leading-relaxed text-foreground">
-                <Checkbox
-                  id={`${idPrefix}_whatsapp_consent`}
-                  checked={whatsappConfirmed}
-                  onCheckedChange={(value) => {
-                    const checked = value === true;
-                    setWhatsappConfirmed(checked);
-                    if (checked && errors.whatsappConfirm) {
-                      setErrors((prev) => {
-                        const { whatsappConfirm: _w, ...rest } = prev;
-                        return rest;
-                      });
-                    }
-                  }}
-                  className="mt-0.5 shrink-0"
-                />
-                <span>{REGISTRATION_COPY.whatsappConsentLabel}</span>
-              </label>
-              <p className="mt-1.5 pl-6 text-[11px] text-muted-foreground">
-                {REGISTRATION_COPY.whatsappOptOutNote}
-              </p>
-              {errors.whatsappConfirm ? (
-                <div className="mt-2 space-y-1.5">
-                  <p role="alert" className="text-xs text-destructive">
-                    {errors.whatsappConfirm}
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setDeliveryPreference("email_only");
-                      setWhatsappConfirmed(false);
-                      setErrors((prev) => {
-                        const { phone: _p, whatsappConfirm: _w, ...rest } = prev;
-                        return rest;
-                      });
-                    }}
-                    className="text-xs font-semibold text-primary underline underline-offset-4 hover:text-[var(--highlight)]"
-                  >
-                    Switch to Email only
-                  </button>
-                </div>
-              ) : null}
-            </div>
-          </div>
-        ) : null}
+        <div className="pt-0.5">
+          <label className="flex cursor-pointer items-start gap-2.5 text-xs leading-relaxed text-foreground">
+            <Checkbox
+              id={`${idPrefix}_whatsapp_consent`}
+              checked={whatsappConfirmed}
+              onCheckedChange={(value) => {
+                const checked = value === true;
+                setWhatsappConfirmed(checked);
+                if (!checked && errors.phone) {
+                  setErrors((prev) => {
+                    const { phone: _p, ...rest } = prev;
+                    return rest;
+                  });
+                }
+              }}
+              className="mt-0.5 shrink-0"
+            />
+            <span>{REGISTRATION_COPY.whatsappConsentLabel}</span>
+          </label>
+          <p className="mt-1 pl-6 text-[11px] text-muted-foreground">
+            {REGISTRATION_COPY.whatsappOptOutNote}
+          </p>
+        </div>
 
         {/* Honeypot anti-spam field */}
         <input

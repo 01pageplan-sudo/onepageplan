@@ -67,9 +67,12 @@ export function HeroSection() {
         </span>
       </div>
 
-      <h1 className="mx-auto mt-5 max-w-3xl text-center font-display text-[clamp(1.85rem,5.4vw,3.75rem)] font-bold leading-[1.12] tracking-tight text-foreground sm:mt-6">
-        <span className="block">{HERO_CONTENT.headlineLine1}</span>
-        <span className="mt-1.5 block text-primary underline decoration-[var(--brass)]/55 decoration-2 underline-offset-4 sm:underline-offset-8">
+      <h1 className="mx-auto mt-5 max-w-4xl text-center font-display text-[clamp(1.7rem,4.6vw,3.25rem)] font-bold leading-[1.12] tracking-tight text-foreground sm:mt-6">
+        <span className="block">
+          You earn. You save.{" "}
+          <span className="whitespace-nowrap">You invest.</span>
+        </span>
+        <span className="mt-1.5 block text-primary underline decoration-[var(--brass)]/55 decoration-2 underline-offset-4 sm:underline-offset-8 text-balance">
           {HERO_CONTENT.headlineLine2}
         </span>
       </h1>

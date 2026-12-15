@@ -20,7 +20,7 @@ export const GOOGLE_ADS_CONVERSION_SEND_TO = "AW-18508823802/wH2bCP6fsZodEPr52Pl
 export const SEBI_REGISTRATION_NUMBER = "INA000023621";
 export const WHATSAPP_CONSENT_WORDING =
   "I agree to receive my Masterclass joining link and session reminders from OnePagePlan on WhatsApp.";
-export const WHATSAPP_CONSENT_VERSION = "whatsapp_joining_reminders_v1";
+export const WHATSAPP_CONSENT_VERSION = "whatsapp_joining_reminders_v2";
 
 export const CONTACT = {
   email: "connect@onepageplan.in",
