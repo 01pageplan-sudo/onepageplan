@@ -3,6 +3,7 @@
  * events, and optional (disabled-by-default) Meta Pixel.
  *
  * Feature flags (default false):
+ * - VITE_GOOGLE_ADS_ENABLED=true    -> enables Google Ads tag (AW-18508823802) and conversion dispatch
  * - VITE_GTM_ENABLED=true           -> enables Google Tag Manager (GTM-NVQ57N42)
  * - VITE_META_ADS_ENABLED=true      -> enables Meta Pixel browser tracking
  * - VITE_CHATGPT_ADS_ENABLED=true   -> enables ChatGPT Ads browser pixel
@@ -26,6 +27,8 @@ const STANDARD_EVENTS = new Set([
   "Purchase",
 ]);
 
+export const GOOGLE_ADS_ENABLED =
+  ((import.meta.env["VITE_GOOGLE_ADS_ENABLED"] as string | undefined) ?? "").trim() === "true";
 export const GTM_ENABLED =
   ((import.meta.env["VITE_GTM_ENABLED"] as string | undefined) ?? "").trim() === "true";
 export const META_ADS_ENABLED =
@@ -126,7 +129,9 @@ export function trackEvent(eventName: SecondaryEventName, params: SafeEventParam
       ...cleanParams,
     });
 
-    dispatchGtag("event", eventName, cleanParams);
+    if (GOOGLE_ADS_ENABLED || GTM_ENABLED) {
+      dispatchGtag("event", eventName, cleanParams);
+    }
   } catch {
     /* analytics must never break the page */
   }
@@ -182,6 +187,10 @@ export function fireGoogleAdsConversionOnce(
   if (hasConversionFired(registrationId)) return false;
 
   markConversionFired(registrationId);
+
+  if (!GOOGLE_ADS_ENABLED) {
+    return true;
+  }
 
   try {
     const payload: Record<string, unknown> = {

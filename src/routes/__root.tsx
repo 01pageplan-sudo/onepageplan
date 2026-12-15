@@ -13,6 +13,7 @@ import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import {
   CHATGPT_ADS_ENABLED,
+  GOOGLE_ADS_ENABLED,
   GTM_ENABLED,
   HOTJAR_ENABLED,
   META_ADS_ENABLED,
@@ -110,18 +111,23 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "icon", href: "/favicon.png", type: "image/png" },
     ],
     scripts: [
-      // Active: Google Ads gtag (AW-18508823802)
-      {
-        async: true,
-        src: "https://www.googletagmanager.com/gtag/js?id=AW-18508823802",
-      },
-      {
-        type: "text/javascript",
-        children: `window.dataLayer = window.dataLayer || [];
+      // Disabled by default (local dev and Vercel Preview).
+      // Set VITE_GOOGLE_ADS_ENABLED=true in Production ONLY to load AW-18508823802.
+      ...(GOOGLE_ADS_ENABLED
+        ? [
+            {
+              async: true,
+              src: "https://www.googletagmanager.com/gtag/js?id=AW-18508823802",
+            },
+            {
+              type: "text/javascript",
+              children: `window.dataLayer = window.dataLayer || [];
 function gtag(){dataLayer.push(arguments);}
 gtag('js', new Date());
 gtag('config', 'AW-18508823802');`,
-      },
+            },
+          ]
+        : []),
       // Disabled by default: GTM (enable with VITE_GTM_ENABLED=true after auditing remote container).
       // Google Ads AW-18508823802 is loaded directly above and does not depend on GTM.
       ...(GTM_ENABLED
