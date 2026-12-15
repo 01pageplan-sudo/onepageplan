@@ -364,7 +364,7 @@ const s1NurtureCopy = [
       "Last one of these.",
       "If you have not bought anything, that is a completely reasonable place to land and these eleven days were not a waste. Do the exercise from day one: one holding, annual rate, minus tax, minus inflation. And the one from day six: a single page your family could find and act on.",
       "Those two things cost you an evening between them and they are worth more than most of what gets sold to people in your position.",
-      "The session runs free every Saturday at 7:00 PM IST. Come back whenever you want to, bring your spouse if it would help, and ask me the difficult question in the Q and A. I answer all of them.",
+      "The session runs free every Thursday at 9:00 PM IST. Come back whenever you want to, bring your spouse if it would help, and ask me the difficult question in the Q and A. I answer all of them.",
       "If you never buy anything from me, you should still leave knowing how this works. That was the deal from the start and it does not have an expiry date.",
     ],
   },
@@ -533,9 +533,9 @@ export const TEMPLATES: TemplateSpec[] = [
     group: "session",
     trigger: "Immediately after someone registers",
     subject: () => "Your seat is saved. Here is what to bring.",
-    heading: () => "Your seat is saved for this Saturday",
+    heading: () => "Your seat is saved for this Thursday",
     body: (ctx) => [
-      "Your seat for The Money Reality Masterclass is saved. It runs this Saturday at 7:00 PM IST and takes ninety minutes.",
+      "Your seat for The Money Reality Masterclass is saved. It runs this Thursday at 9:00 PM IST and takes ninety minutes.",
       "Two things to have next to you: a pen and paper, and last month's bank statement. You will be doing arithmetic on your own numbers, not watching mine.",
       "Keep the button below. That is how you get in on the night.",
       ctx.links.calendar_link ? `[Add it to your calendar](${ctx.links.calendar_link})` : "",
@@ -546,11 +546,11 @@ export const TEMPLATES: TemplateSpec[] = [
     key: "reminder_24h",
     label: "S1-02: Reminder - 24 hours before",
     group: "session",
-    trigger: "Friday 7:00 PM IST",
-    subject: () => "Tomorrow, 7:00 PM. One question to sit with tonight.",
-    heading: () => "Tomorrow at 7:00 PM IST",
+    trigger: "Wednesday 9:00 PM IST",
+    subject: () => "Tomorrow, 9:00 PM. One question to sit with tonight.",
+    heading: () => "Tomorrow at 9:00 PM IST",
     body: (ctx) => [
-      "The Money Reality Masterclass runs tomorrow at 7:00 PM IST for ninety minutes.",
+      "The Money Reality Masterclass runs tomorrow at 9:00 PM IST for ninety minutes.",
       "Before tomorrow, sit with one question: if your money doubled over the last ten years, did you actually get richer?",
       "We will do the arithmetic live on your numbers tomorrow. Have a pen and last month's statement ready.",
       ctx.links.calendar_link ? `[Add it to your calendar](${ctx.links.calendar_link})` : "",
@@ -561,12 +561,26 @@ export const TEMPLATES: TemplateSpec[] = [
     key: "reminder_1h",
     label: "S1-03: Reminder - 1 hour before",
     group: "session",
-    trigger: "Saturday 6:00 PM IST",
+    trigger: "Thursday 8:00 PM IST",
     subject: () => "One hour.",
     heading: () => "We start in one hour",
     body: () => [
-      "The session starts at 7:00 PM IST. Find a quiet corner, keep a pen next to you and open the link a couple of minutes early.",
+      "The session starts at 9:00 PM IST. Find a quiet corner, keep a pen next to you and open the link a couple of minutes early.",
       "Ninety minutes. Arrive ready to write.",
+    ],
+    cta: joinCta,
+  },
+  {
+    key: "reminder_15m",
+    label: "S1-03b: Reminder - 15 minutes before",
+    group: "session",
+    trigger: "Thursday 8:45 PM IST",
+    subject: () => "Starting in 15 minutes. The room is open.",
+    heading: () => "We start in 15 minutes",
+    body: () => [
+      "The Money Reality room is open and Milan Dodhia is starting in 15 minutes.",
+      "Ninety minutes live. Have your pen and sheet ready.",
+      "Tap below to take your seat now.",
     ],
     cta: joinCta,
   },
@@ -574,7 +588,7 @@ export const TEMPLATES: TemplateSpec[] = [
     key: "live_now",
     label: "S1-04: We are live",
     group: "session",
-    trigger: "Saturday 7:00 PM IST",
+    trigger: "Thursday 9:00 PM IST",
     subject: () => "We are live. Come in.",
     heading: () => "We are live",
     body: () => [
@@ -587,7 +601,7 @@ export const TEMPLATES: TemplateSpec[] = [
     key: "late_entry",
     label: "S1-05: Late entry - door still open",
     group: "session",
-    trigger: "Saturday 7:20 PM IST",
+    trigger: "Thursday 9:20 PM IST",
     subject: () => "Still open. You have not missed the part that matters.",
     heading: () => "The door is still open",
     body: () => [
@@ -600,13 +614,13 @@ export const TEMPLATES: TemplateSpec[] = [
     key: "missed_session",
     label: "S1-06: Missed the session",
     group: "post",
-    trigger: "Sunday morning, non-attendees",
+    trigger: "Friday morning, non-attendees",
     subject: () => "You missed it. Here is the one thing to do anyway.",
     heading: () => "Sorry you could not make it",
     body: (ctx) => [
       "You were not in the room last night, so here is the arithmetic you missed.",
       "Money that doubles in ten years has grown at about 7.18 percent a year. Take tax off at thirty percent: roughly 5 percent. Set that against six percent inflation: real return is about minus one percent.",
-      "The statement looked good the whole time. If you want to sit through it properly, save a seat for this coming Saturday.",
+      "The statement looked good the whole time. If you want to sit through it properly, save a seat for this coming Thursday.",
     ],
     cta: (ctx) =>
       ctx.links.registration_link
@@ -617,11 +631,11 @@ export const TEMPLATES: TemplateSpec[] = [
     key: "post_session",
     label: "S1-07: Attended follow-up",
     group: "post",
-    trigger: "Sunday morning, attendees",
+    trigger: "Friday morning, attendees",
     subject: () => "Your three sheets, and the one thing to do this week",
     heading: () => "Thank you for staying to the end",
     body: (ctx) => [
-      "Thank you for staying to the end on Saturday.",
+      "Thank you for staying to the end on Thursday.",
       "Everything I promised is here: the Money Audit sheet, the Real Return calculator, and the Nomination and MWP checklist.",
       "The one thing to do this week: open the Money Audit sheet and fill in one section. Not all of it. One. Most people who try to do the whole thing in one sitting do none of it, and most people who do one section finish the rest within a fortnight.",
       ctx.links.whatsapp_link ? `Community link: ${ctx.links.whatsapp_link}` : "",
@@ -645,7 +659,7 @@ export const TEMPLATES: TemplateSpec[] = [
         return { label: "Enroll in The Calm Money System →", href: checkoutUrl };
       }
       return ctx.links.registration_link
-        ? { label: "Come back to this Saturday's session", href: ctx.links.registration_link }
+        ? { label: "Come back to this Thursday's session", href: ctx.links.registration_link }
         : null;
     },
   })),

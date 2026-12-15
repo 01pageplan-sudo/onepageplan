@@ -49,7 +49,7 @@ interface WhatsAppInboxPanelProps {
 }
 
 const QUICK_REPLIES = [
-  "Hi! Thanks for reaching out. Yes, the masterclass is this Saturday at 7:00 PM IST.",
+  "Hi! Thanks for reaching out. Yes, the masterclass is this Thursday at 9:00 PM IST.",
   "Here is your direct joining link: https://onepageplan.in/room",
   "To join our private WhatsApp group for live Q&A, click here: https://onepageplan.in",
   "Yes! A recording recap will be available after the live session.",
@@ -98,7 +98,7 @@ export function WhatsAppInboxPanel({ password }: WhatsAppInboxPanelProps) {
   // Simulation form
   const [simPhone, setSimPhone] = useState("+918169660060");
   const [simName, setSimName] = useState("Milan Dodhia");
-  const [simBody, setSimBody] = useState("Hi Milan, will there be a replay of Saturday's live session?");
+  const [simBody, setSimBody] = useState("Hi Milan, will there be a replay of Thursday's live session?");
   const [simTrigger, setSimTrigger] = useState("webinar_confirmation");
   const [simulating, setSimulating] = useState(false);
 
@@ -225,7 +225,7 @@ export function WhatsAppInboxPanel({ password }: WhatsAppInboxPanelProps) {
           phone: simPhone,
           senderName: simName,
           messageBody: simBody.trim(),
-          repliedToMessageKey: simTrigger || undefined,
+          ...(simTrigger ? { repliedToMessageKey: simTrigger } : {}),
         },
       });
 

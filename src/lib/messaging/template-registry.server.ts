@@ -4,13 +4,13 @@ export interface TemplateDefinition {
   key: string;
   channel: "email" | "whatsapp";
   category: "transactional" | "marketing";
-  subject?: string;
+  subject?: string | undefined;
   body: string;
-  metaTemplateName?: string;
-  metaLanguage?: string;
-  metaApprovalStatus?: "APPROVED" | "PENDING" | "REJECTED" | "PAUSED";
+  metaTemplateName?: string | undefined;
+  metaLanguage?: string | undefined;
+  metaApprovalStatus?: "APPROVED" | "PENDING" | "REJECTED" | "PAUSED" | "IN_APPEAL" | undefined;
   variables: string[];
-  isActive?: boolean;
+  isActive?: boolean | undefined;
 }
 
 export const EMAIL_COMPLIANCE_FOOTER = `
@@ -143,7 +143,7 @@ Milan Dodhia`,
 Your Diamond Elite Access enrollment is confirmed.
 
 Amount Paid: {{amount_paid}}
-Diamond Term: 12 months access (valid until {{access_end_date}}).
+Diamond Term: Lifetime access.
 Includes Lifetime Silver and Lifetime Gold Access.
 
 Member Portal: {{member_area_url}}
@@ -301,7 +301,7 @@ Milan Dodhia`,
 
 Five days remain to claim your Gold Completer special upgrade price of {{gold_price}}.
 
-Gold covers deep-dive wealth transmission, private portfolio architecture reviews, and multi-generational structures.
+Gold covers advanced money management concepts, interactive educational sessions, and family continuity learning.
 
 Review the curriculum and claim your upgrade:
 {{gold_upgrade_url}}

@@ -60,7 +60,7 @@ export function formatIndianDateOnly(dateInput: string | Date | null | undefined
  * Performs all checks strictly on the server.
  */
 export const getCheckoutPageDataFn = createServerFn({ method: "POST" })
-  .inputValidator((data: { product: ProductId; email?: string | null; isUpgrade?: boolean }) => data)
+  .validator((data: { product: ProductId; email?: string | null; isUpgrade?: boolean }) => data)
   .handler(async ({ data }): Promise<CheckoutPageData> => {
     const db = createPublicServerClient();
     const cleanEmail = (data.email || "").trim().toLowerCase();
@@ -184,19 +184,18 @@ export const getCheckoutPageDataFn = createServerFn({ method: "POST" })
         termDescription = "Includes Silver. Lifetime access.";
         includedDescription = "Grants lifetime Gold access and lifetime Silver access.";
         bulletsRaw = settings.gold_included_bullets || `• Includes Silver: Lifetime access
-• Advanced wealth transmission & private office sessions
-• Quarterly portfolio architecture reviews
+• Advanced household money management and continuity education sessions
+• Quarterly interactive educational review sessions
 • Priority cohort positioning`;
         break;
       case "diamond":
       case "diamond_renewal":
         productTitle = "The Calm Money System (Diamond)";
-        termDescription = "Includes Silver and Gold. Diamond access for 12 months.";
-        includedDescription = "Grants Diamond access for 12 months from payment, plus lifetime Silver and Gold access.";
+        termDescription = "Includes Silver and Gold. Lifetime access.";
+        includedDescription = "Grants lifetime Diamond, Gold and Silver access.";
         bulletsRaw = settings.diamond_included_bullets || `• Includes Silver and Gold: Lifetime access
-• 12 months of direct Diamond private office advisory
-• Bespoke estate, trust & tax optimization architecture
-• Direct 1-on-1 private advisory access`;
+• Lifetime Diamond advanced educational programme access
+• Advanced estate, continuity and tax awareness learning modules`;
         break;
     }
 
@@ -389,7 +388,7 @@ export const getCheckoutPageDataFn = createServerFn({ method: "POST" })
  * Editable in admin as markdown. Falls back to "This policy is being updated."
  */
 export const getLegalPolicyFn = createServerFn({ method: "POST" })
-  .inputValidator((data: { policy: "terms" | "privacy" | "refund" | "shipping" | "contact" }) => data)
+  .validator((data: { policy: "terms" | "privacy" | "refund" | "shipping" | "contact" }) => data)
   .handler(async ({ data }) => {
     const db = createPublicServerClient();
     const { data: settingsRow } = await db

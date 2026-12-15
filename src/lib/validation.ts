@@ -111,6 +111,7 @@ export function isValidEmail(raw: string | undefined | null): boolean {
   const parts = email.split("@");
   if (parts.length !== 2) return false;
   const [localPart, domain] = parts;
+  if (!localPart || !domain) return false;
 
   // Domain checks
   if (BLOCKED_DOMAINS.has(domain)) return false;

@@ -189,7 +189,10 @@ export function renderInvoiceHtml(inv: InvoiceRecord): string {
     </table>
 
     <div class="footer">
-      <div>This is a computer-generated ${inv.document_type.toLowerCase()} for electronic delivery. Verified via payment gateway.</div>
+      <div>This is a computer-generated ${inv.document_type.toLowerCase()} for electronic delivery of an educational programme. Verified via payment gateway.</div>
+      <div style="margin-top: 6px; font-size: 10px; line-height: 1.45; color: #555;">
+        OnePagePlan.in is a financial education initiative operated by ${inv.legal_entity_name}. Silver, Gold and Diamond are educational programmes and do not constitute personalised investment advice or establish an investment adviser-client relationship. These educational services fall outside the purview of SEBI, and complaints relating to them cannot be raised with SEBI. Milan Dodhia is individually registered with SEBI as a Part-time Investment Adviser (Registration No. INA000023621); his investment advisory practice is conducted independently through Milanaire.me.
+      </div>
       <div style="margin-top: 4px;">${inv.legal_entity_name} · connect@onepageplan.in · onepageplan.in</div>
     </div>
   </div>

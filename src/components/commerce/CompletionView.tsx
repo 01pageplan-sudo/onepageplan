@@ -2,6 +2,8 @@ import { useState, useEffect } from "react";
 import { Link } from "@tanstack/react-router";
 import { Loader2, AlertCircle } from "lucide-react";
 
+import { META_ADS_ENABLED } from "@/lib/analytics";
+
 interface CompletionViewProps {
   slug: string;
   orderId?: string | undefined;
@@ -33,8 +35,9 @@ export function CompletionView({
   const [renderedHtml, setRenderedHtml] = useState(initialHtml || "");
   const [pollSeconds, setPollSeconds] = useState(0);
 
-  // Meta Pixel Purchase Deduplication
+  // Meta Pixel Purchase Deduplication (active only when VITE_META_ADS_ENABLED=true)
   useEffect(() => {
+    if (!META_ADS_ENABLED) return;
     if (status === "ready" && orderDbId && typeof window !== "undefined") {
       const storageKey = `opp_purchase_fired_${orderDbId}`;
       const alreadyFired =

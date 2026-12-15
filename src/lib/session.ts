@@ -1,6 +1,6 @@
 /**
  * Single source of truth for the session timing.
- * Target: the next occurrence of Saturday 19:00 India Standard Time (UTC+05:30).
+ * Target: the next occurrence of Thursday 21:00 India Standard Time (UTC+05:30).
  * Computed with a fixed offset so the visitor's device timezone never matters.
  */
 
@@ -38,22 +38,22 @@ export function getNextSessionIST(from: Date = new Date()): Date {
   const year = ist.getUTCFullYear();
   const month = ist.getUTCMonth();
   const day = ist.getUTCDate();
-  const weekday = ist.getUTCDay(); // 6 = Saturday
+  const weekday = ist.getUTCDay(); // 4 = Thursday
   const minutesNow = ist.getUTCHours() * 60 + ist.getUTCMinutes();
 
-  let daysAhead = (6 - weekday + 7) % 7;
-  // Saturday masterclass runs 19:00 - 21:00 IST. Do not flip registration to next week until after the live masterclass concludes at 21:00 IST (1260 mins).
-  if (daysAhead === 0 && minutesNow >= 21 * 60) {
+  let daysAhead = (4 - weekday + 7) % 7;
+  // Thursday masterclass runs 21:00 - 22:30 IST. Do not flip registration to next week until after the live masterclass concludes at 23:00 IST (1380 mins).
+  if (daysAhead === 0 && minutesNow >= 23 * 60) {
     daysAhead = 7;
   }
 
-  // 19:00 IST == 13:30 UTC on the same calendar day.
-  let target = new Date(Date.UTC(year, month, day + daysAhead, 13, 30, 0, 0));
+  // 21:00 IST == 15:30 UTC on the same calendar day.
+  let target = new Date(Date.UTC(year, month, day + daysAhead, 15, 30, 0, 0));
 
   const skipped = getSkippedSessionDates();
   while (skipped.has(sessionDateISO(target))) {
     daysAhead += 7;
-    target = new Date(Date.UTC(year, month, day + daysAhead, 13, 30, 0, 0));
+    target = new Date(Date.UTC(year, month, day + daysAhead, 15, 30, 0, 0));
   }
 
   return target;
@@ -70,27 +70,27 @@ export function sessionDateISO(target: Date = getNextSessionIST()): string {
 
 /**
  * Resolves the active or most recent session date in IST.
- * - On Saturday: returns today's Saturday session date.
- * - On Sunday (before 2:00 PM IST): returns yesterday's Saturday session date so webhooks, leave beacons, and post-session processing attribute to the session that just took place.
- * - Otherwise: returns the next upcoming Saturday session date.
+ * - On Thursday: returns today's Thursday session date.
+ * - On Friday (before 2:00 PM IST): returns yesterday's Thursday session date so webhooks, leave beacons, and post-session processing attribute to the session that just took place.
+ * - Otherwise: returns the next upcoming Thursday session date.
  */
 export function getActiveOrRecentSessionDateISO(from: Date = new Date()): string {
   const ist = new Date(from.getTime() + IST_OFFSET_MS);
-  const weekday = ist.getUTCDay(); // 0 = Sunday, 6 = Saturday
+  const weekday = ist.getUTCDay(); // 4 = Thursday, 5 = Friday
   const minutesNow = ist.getUTCHours() * 60 + ist.getUTCMinutes();
 
-  if (weekday === 6) {
+  if (weekday === 4) {
     const y = ist.getUTCFullYear();
     const m = String(ist.getUTCMonth() + 1).padStart(2, "0");
     const d = String(ist.getUTCDate()).padStart(2, "0");
     return `${y}-${m}-${d}`;
   }
 
-  if (weekday === 0 && minutesNow < 14 * 60) {
-    const sat = new Date(ist.getTime() - 24 * 60 * 60 * 1000);
-    const y = sat.getUTCFullYear();
-    const m = String(sat.getUTCMonth() + 1).padStart(2, "0");
-    const d = String(sat.getUTCDate()).padStart(2, "0");
+  if (weekday === 5 && minutesNow < 14 * 60) {
+    const thu = new Date(ist.getTime() - 24 * 60 * 60 * 1000);
+    const y = thu.getUTCFullYear();
+    const m = String(thu.getUTCMonth() + 1).padStart(2, "0");
+    const d = String(thu.getUTCDate()).padStart(2, "0");
     return `${y}-${m}-${d}`;
   }
 
@@ -160,12 +160,12 @@ export function remainingToNextSession(now: Date = new Date()): Remaining {
   };
 }
 
-/** Returns true if current time in IST is Saturday on or after 18:30 (6:30 PM) for an active session. */
-export function isSaturdayPost630PMIST(now: Date = new Date()): boolean {
+/** Returns true if current time in IST is Thursday on or after 20:30 (8:30 PM) for an active session. */
+export function isThursdayPost830PMIST(now: Date = new Date()): boolean {
   const ist = new Date(now.getTime() + IST_OFFSET_MS);
-  const weekday = ist.getUTCDay(); // 6 = Saturday
+  const weekday = ist.getUTCDay(); // 4 = Thursday
   const minutesNow = ist.getUTCHours() * 60 + ist.getUTCMinutes();
-  if (weekday !== 6 || minutesNow < 1110) return false;
+  if (weekday !== 4 || minutesNow < 1230) return false;
 
   const y = ist.getUTCFullYear();
   const m = String(ist.getUTCMonth() + 1).padStart(2, "0");

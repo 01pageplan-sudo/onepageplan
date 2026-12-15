@@ -1,22 +1,33 @@
 import { createServerFn } from "@tanstack/react-start";
 import { getRequestIP } from "@tanstack/react-start/server";
 
+import type { AttributionTouch } from "./attribution";
+
 export type RegisterPayload = {
   full_name: string;
   email: string;
   phone10: string;
   whatsapp_consent: boolean;
+  whatsapp_consent_source?: string | undefined;
+  whatsapp_consent_version?: string | undefined;
   voice_consent: boolean;
-  profile_type: string;
-  pain_point: string;
+  profile_type?: string | undefined;
+  pain_point?: string | undefined;
   company?: string | undefined;
   utm_source?: string | undefined;
   utm_medium?: string | undefined;
   utm_campaign?: string | undefined;
   utm_content?: string | undefined;
   utm_term?: string | undefined;
+  gclid?: string | undefined;
+  gbraid?: string | undefined;
+  wbraid?: string | undefined;
   referrer?: string | undefined;
+  referring_domain?: string | undefined;
   landing_path?: string | undefined;
+  registration_source?: string | undefined;
+  first_touch?: AttributionTouch | undefined;
+  last_touch?: AttributionTouch | undefined;
   oppref?: string | undefined;
 };
 
@@ -29,7 +40,7 @@ function safeRequestIP(): string {
 }
 
 export const registerAttendee = createServerFn({ method: "POST" })
-  .inputValidator((data: RegisterPayload) => data)
+  .validator((data: RegisterPayload) => data)
   .handler(async ({ data }) => {
     try {
       const helpers = await import("./registration.server");
@@ -71,9 +82,9 @@ export const registerAttendee = createServerFn({ method: "POST" })
       // Delivery must never fail or delay the registration.
       const siteUrl = (process.env["VITE_SITE_URL"] || "https://www.onepageplan.in").replace(/\/+$/, "");
       const sourceUrl = `${siteUrl}${row.landing_path && row.landing_path.startsWith("/") ? row.landing_path : "/confirmed"}`;
-      const { sendChatGPTRegistrationEvent } = await import("./chatgpt-conversion.server");
+      const chatgptEnabled = process.env["CHATGPT_ADS_ENABLED"] === "true";
 
-      const delivery = Promise.allSettled([
+      const tasks: Promise<unknown>[] = [
         helpers.sendConfirmationEmail(db, {
           id: saved.id,
           email: row.email,
@@ -85,12 +96,21 @@ export const registerAttendee = createServerFn({ method: "POST" })
           full_name: row.full_name,
           whatsapp_consent: row.whatsapp_consent && row.phone_e164 !== "",
         }),
-        sendChatGPTRegistrationEvent({
-          id: saved.id,
-          source_url: sourceUrl,
-          oppref: data.oppref,
-        }),
-      ]);
+      ];
+
+      // ChatGPT / OpenAI Ads server-side dispatch is disabled by default
+      if (chatgptEnabled) {
+        const { sendChatGPTRegistrationEvent } = await import("./chatgpt-conversion.server");
+        tasks.push(
+          sendChatGPTRegistrationEvent({
+            id: saved.id,
+            source_url: sourceUrl,
+            ...(data.oppref ? { oppref: data.oppref } : {}),
+          }),
+        );
+      }
+
+      const delivery = Promise.allSettled(tasks);
       await Promise.race([delivery, new Promise((resolve) => setTimeout(resolve, 3000))]);
 
       return { ok: true as const, registrationId: saved.id, alreadyRegistered: false as const };
@@ -105,7 +125,7 @@ export const registerAttendee = createServerFn({ method: "POST" })
   });
 
 export const submitPreworkQuestion = createServerFn({ method: "POST" })
-  .inputValidator(
+  .validator(
     (data: {
       question: string;
       registration_id?: string | null | undefined;
@@ -151,7 +171,7 @@ export const submitPreworkQuestion = createServerFn({ method: "POST" })
 
 
 export const subscribeNewsletter = createServerFn({ method: "POST" })
-  .inputValidator(
+  .validator(
     (data: {
       email: string;
       full_name?: string | undefined;
@@ -245,8 +265,59 @@ export const subscribeNewsletter = createServerFn({ method: "POST" })
     return { ok: true as const };
   });
 
+export const submitLearningInterest = createServerFn({ method: "POST" })
+  .validator(
+    (data: {
+      interest: string;
+      registration_id?: string | null | undefined;
+    }) => data,
+  )
+  .handler(async ({ data }) => {
+    try {
+      const interest = (data.interest ?? "").trim().slice(0, 200);
+      const registrationId =
+        typeof data.registration_id === "string" &&
+        /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(
+          data.registration_id,
+        )
+          ? data.registration_id
+          : null;
+
+      if (!interest || !registrationId) {
+        return { ok: true as const };
+      }
+
+      const { createPublicServerClient } = await import("./supabase-public.server");
+      const db = createPublicServerClient();
+
+      // Try dedicated additive RPC first
+      const { error: rpcError } = await db.rpc("record_learning_interest" as never, {
+        p_registration_id: registrationId,
+        p_interest: interest,
+      } as never);
+
+      if (!rpcError) {
+        return { ok: true as const };
+      }
+
+      // Safe fallback when migration hasn't been applied yet: store against pain_point via admin client
+      try {
+        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+        await supabaseAdmin
+          .from("registrations" as never)
+          .update({ pain_point: interest } as never)
+          .eq("id" as never, registrationId as never);
+      } catch {
+        /* non-blocking: must never break confirmation experience */
+      }
+      return { ok: true as const };
+    } catch {
+      return { ok: true as const };
+    }
+  });
+
 export const fetchAdminRegistrations = createServerFn({ method: "POST" })
-  .inputValidator((data: { password: string }) => data)
+  .validator((data: { password: string }) => data)
   .handler(async ({ data }) => {
     const { sessionDateISO } = await import("./session");
     const { createPublicServerClient } = await import("./supabase-public.server");

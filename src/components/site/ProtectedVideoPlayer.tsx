@@ -12,7 +12,7 @@ export function ProtectedVideoPlayer({
   url,
   videoId = "dQw4w9WgXcQ", // fallback placeholder
   provider,
-  title = "The Calm Money System — Master Video Session",
+  title = "The Calm Money System: Master Video Session",
 }: ProtectedVideoPlayerProps) {
   const [blockedNotice, setBlockedNotice] = useState(false);
 

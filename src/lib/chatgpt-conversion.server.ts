@@ -6,12 +6,12 @@ import crypto from "node:crypto";
  */
 
 export interface ChatGPTConversionEventItem {
-  id?: string;
-  type?: string;
-  timestamp_ms?: number;
-  source_url?: string;
-  action_source?: "web" | "app" | "system" | string;
-  data?: Record<string, unknown>;
+  id?: string | undefined;
+  type?: string | undefined;
+  timestamp_ms?: number | undefined;
+  source_url?: string | undefined;
+  action_source?: "web" | "app" | "system" | string | undefined;
+  data?: Record<string, unknown> | undefined;
   oppref?: string | undefined;
 }
 
@@ -30,6 +30,10 @@ export interface ChatGPTConversionResult {
 }
 
 export const DEFAULT_CHATGPT_PIXEL_ID = "LCLQYPUtFAeHU1BCs5buMR";
+
+export function isChatGPTAdsEnabled(): boolean {
+  return process.env["CHATGPT_ADS_ENABLED"] === "true";
+}
 
 export function getChatGPTConversionApiKey(): string {
   return (
@@ -60,6 +64,13 @@ export async function sendChatGPTConversionEvents(
   rawEvents: ChatGPTConversionEventItem | ChatGPTConversionEventItem[],
   options?: SendChatGPTConversionOptions,
 ): Promise<ChatGPTConversionResult> {
+  if (!isChatGPTAdsEnabled()) {
+    return {
+      ok: true,
+      message: "ChatGPT advertising conversion dispatch is disabled (CHATGPT_ADS_ENABLED=false).",
+    };
+  }
+
   const apiKey = (options?.apiKey || getChatGPTConversionApiKey()).trim();
   const pixelId = (options?.pixelId || getChatGPTPixelId()).trim();
 

@@ -5,7 +5,11 @@ export const Route = createFileRoute("/checkout/gold")({
   head: () => ({
     meta: [
       { title: "Checkout: The Calm Money System (Gold) | The One Page Plan" },
-      { name: "description", content: "Lifetime Gold and Silver access with private advisory sessions." },
+      {
+        name: "description",
+        content:
+          "Lifetime Gold and Silver access with advanced financial education and guided implementation.",
+      },
       { name: "robots", content: "noindex, nofollow" },
     ],
   }),
@@ -13,11 +17,5 @@ export const Route = createFileRoute("/checkout/gold")({
 });
 
 function CheckoutGoldPage() {
-  return (
-    <CheckoutView
-      product="gold"
-      isUpgrade={false}
-      pagePath="/checkout/gold"
-    />
-  );
+  return <CheckoutView product="gold" isUpgrade={false} pagePath="/checkout/gold" />;
 }

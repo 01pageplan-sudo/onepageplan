@@ -11,7 +11,13 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
-import { META_PIXEL_ID } from "../lib/analytics";
+import {
+  CHATGPT_ADS_ENABLED,
+  GTM_ENABLED,
+  HOTJAR_ENABLED,
+  META_ADS_ENABLED,
+  META_PIXEL_ID,
+} from "../lib/analytics";
 import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/react";
 
@@ -22,7 +28,7 @@ function NotFoundComponent() {
         <h1 className="text-7xl font-bold text-foreground">404</h1>
         <h2 className="mt-4 text-xl font-semibold text-foreground">Page not found</h2>
         <p className="mt-2 text-sm text-muted-foreground">
-          The page you're looking for doesn't exist or has been moved.
+          The page you&apos;re looking for doesn&apos;t exist or has been moved.
         </p>
         <div className="mt-6">
           <Link
@@ -37,18 +43,20 @@ function NotFoundComponent() {
   );
 }
 
-function ErrorComponent({ error, reset }: { error: Error; reset: () => void }) {
+function ErrorComponent({ error, reset }: { error: unknown; reset: () => void }) {
   console.error(error);
   const router = useRouter();
   useEffect(() => {
-    reportLovableError(error, { boundary: "tanstack_root_error_component" });
+    reportLovableError(error instanceof Error ? error : new Error(String(error)), {
+      boundary: "tanstack_root_error_component",
+    });
   }, [error]);
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">
         <h1 className="text-xl font-semibold tracking-tight text-foreground">
-          This page didn't load
+          This page didn&apos;t load
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
           Something went wrong on our end. You can try refreshing or head back home.
@@ -80,11 +88,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "The Money Reality Masterclass | OnePagePlan" },
+      { title: "Financial Literacy & DIY Money Management | OnePagePlan" },
       {
         name: "description",
         content:
-          "A free live 90-minute financial education masterclass by Milan Dodhia. Look beyond individual financial products and understand your complete financial picture.",
+          "Learn to understand your income, expenses, savings and financial goals through practical financial education and DIY money management.",
       },
       { name: "author", content: "Milan Dodhia" },
     ],
@@ -102,6 +110,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { rel: "icon", href: "/favicon.png", type: "image/png" },
     ],
     scripts: [
+      // Active: Google Ads gtag (AW-18508823802)
       {
         async: true,
         src: "https://www.googletagmanager.com/gtag/js?id=AW-18508823802",
@@ -111,20 +120,28 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         children: `window.dataLayer = window.dataLayer || [];
 function gtag(){dataLayer.push(arguments);}
 gtag('js', new Date());
-
 gtag('config', 'AW-18508823802');`,
       },
-      {
-        type: "text/javascript",
-        children: `(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+      // Disabled by default: GTM (enable with VITE_GTM_ENABLED=true after auditing remote container).
+      // Google Ads AW-18508823802 is loaded directly above and does not depend on GTM.
+      ...(GTM_ENABLED
+        ? [
+            {
+              type: "text/javascript",
+              children: `(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
 new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
 j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
 })(window,document,'script','dataLayer','GTM-NVQ57N42');`,
-      },
-      {
-        type: "text/javascript",
-        children: `(function(h,o,t,j,a,r){
+            },
+          ]
+        : []),
+      // Disabled by default: Hotjar (enable with VITE_HOTJAR_ENABLED=true)
+      ...(HOTJAR_ENABLED
+        ? [
+            {
+              type: "text/javascript",
+              children: `(function(h,o,t,j,a,r){
     h.hj=h.hj||function(){(h.hj.q=h.hj.q||[]).push(arguments)};
     h._hjSettings={hjid:6769926,hjsv:6};
     a=o.getElementsByTagName('head')[0];
@@ -132,16 +149,21 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
     r.src=t+h._hjSettings.hjid+j+h._hjSettings.hjsv;
     a.appendChild(r);
 })(window,document,'https://static.hotjar.com/c/hotjar-','.js?sv=');`,
-      },
-      {
-        type: "text/javascript",
-        children: `!function(w,d,s,u){if(w.oaiq)return;var q=function(){q.q.push(arguments)};q.q=[];w.oaiq=q;var j=d.createElement(s);j.async=1;j.src=u;var f=d.getElementsByTagName(s)[0];f.parentNode.insertBefore(j,f)}(window,document,"script","https://bzrcdn.openai.com/sdk/oaiq.min.js");oaiq("init",{pixelId:"LCLQYPUtFAeHU1BCs5buMR",debug:true});`,
-      },
-      // Meta Pixel base code. See src/lib/analytics.ts for the two counting
-      // caveats (existing URL based custom conversion on /confirmed, and the
-      // webinar platform's own pixel toggle). Nothing loads when the id is
-      // empty, so the site works with analytics entirely absent.
-      ...(META_PIXEL_ID
+            },
+          ]
+        : []),
+      // Disabled by default: ChatGPT / OpenAI Ads pixel (enable with VITE_CHATGPT_ADS_ENABLED=true)
+      ...(CHATGPT_ADS_ENABLED
+        ? [
+            {
+              type: "text/javascript",
+              children: `!function(w,d,s,u){if(w.oaiq)return;var q=function(){q.q.push(arguments)};q.q=[];w.oaiq=q;var j=d.createElement(s);j.async=1;j.src=u;var f=d.getElementsByTagName(s)[0];f.parentNode.insertBefore(j,f)}(window,document,"script","https://bzrcdn.openai.com/sdk/oaiq.min.js");oaiq("init",{pixelId:"LCLQYPUtFAeHU1BCs5buMR",debug:false});`,
+            },
+          ]
+        : []),
+      // Disabled by default: Meta Ads Pixel (enable with VITE_META_ADS_ENABLED=true).
+      // Separate from Meta WhatsApp Cloud API, which remains active and unaffected.
+      ...(META_ADS_ENABLED && META_PIXEL_ID
         ? [
             {
               type: "text/javascript",
@@ -159,7 +181,6 @@ fbq('track', 'PageView');`,
           ]
         : []),
     ],
-
   }),
   shellComponent: RootShell,
   component: RootComponent,
@@ -174,17 +195,19 @@ function RootShell({ children }: { children: ReactNode }) {
         <HeadContent />
       </head>
       <body>
-        <noscript>
-          <iframe
-            src="https://www.googletagmanager.com/ns.html?id=GTM-NVQ57N42"
-            height="0"
-            width="0"
-            style={{ display: "none", visibility: "hidden" }}
-          />
-        </noscript>
+        {GTM_ENABLED ? (
+          <noscript>
+            <iframe
+              src="https://www.googletagmanager.com/ns.html?id=GTM-NVQ57N42"
+              height="0"
+              width="0"
+              style={{ display: "none", visibility: "hidden" }}
+            />
+          </noscript>
+        ) : null}
         {children}
         <Scripts />
-        {META_PIXEL_ID ? (
+        {META_ADS_ENABLED && META_PIXEL_ID ? (
           <noscript>
             <img
               height="1"
@@ -205,7 +228,6 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
       <Analytics />
       <SpeedInsights />

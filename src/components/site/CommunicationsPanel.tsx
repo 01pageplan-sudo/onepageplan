@@ -145,8 +145,8 @@ function WhatsAppStatusBadge({ status }: { status: string }) {
 }
 
 const DEFAULT_FALLBACK_TEMPLATES = [
-  { key: "webinar_confirmation", channel: "whatsapp", category: "transactional", meta_template_name: "webinar_confirmation", meta_approval_status: "APPROVED", is_active: true, body: "Hello {{1}},\n\nYour seat for The One Page Plan masterclass is confirmed.\n\nDate & Time: 7:00 PM IST\nLive Room: {{2}}\n\nSee you inside!" },
-  { key: "webinar_reminder_2h", channel: "whatsapp", category: "transactional", meta_template_name: "webinar_reminder_2h", meta_approval_status: "APPROVED", is_active: true, body: "Hello {{1}},\n\nWe start The One Page Plan masterclass in 2 hours at 7:00 PM IST.\n\nRoom link:\n{{2}}\n\nPlease join 5 minutes early." },
+  { key: "webinar_confirmation", channel: "whatsapp", category: "transactional", meta_template_name: "webinar_confirmation", meta_approval_status: "APPROVED", is_active: true, body: "Hello {{1}},\n\nYour seat for The One Page Plan masterclass is confirmed.\n\nDate & Time: 9:00 PM IST\nLive Room: {{2}}\n\nSee you inside!" },
+  { key: "webinar_reminder_2h", channel: "whatsapp", category: "transactional", meta_template_name: "webinar_reminder_2h", meta_approval_status: "APPROVED", is_active: true, body: "Hello {{1}},\n\nWe start The One Page Plan masterclass in 2 hours at 9:00 PM IST.\n\nRoom link:\n{{2}}\n\nPlease join 5 minutes early." },
   { key: "webinar_reminder_15m", channel: "whatsapp", category: "transactional", meta_template_name: "webinar_reminder_15m", meta_approval_status: "APPROVED", is_active: true, body: "Hello {{1}},\n\nThe Money Reality room is open! Milan Dodhia is starting in 15 minutes.\n\nTap below to enter:\n{{2}}" },
   { key: "webinar_live_now", channel: "whatsapp", category: "marketing", meta_template_name: "webinar_live_now", meta_approval_status: "APPROVED", is_active: true, body: "Hello {{1}},\n\nThe Money Reality session is LIVE right now! Milan Dodhia has started the presentation.\n\nJoin here:\n{{2}}" },
   { key: "webinar_missed", channel: "whatsapp", category: "marketing", meta_template_name: "webinar_missed", meta_approval_status: "APPROVED", is_active: true, body: "Hello {{1}},\n\nYou registered for today's masterclass but missed the live session. To measure your own numbers, Money Reality Check is available.\n\nDetails:\n{{2}}" },
@@ -188,8 +188,8 @@ export function CommunicationsPanel({
   const [metaStatus, setMetaStatus] = useState<{
     live: boolean;
     count: number;
-    wabaId?: string;
-    error?: string;
+    wabaId?: string | undefined;
+    error?: string | undefined;
   } | null>(null);
 
   // Settings State with resilient localStorage persistence
@@ -211,6 +211,13 @@ export function CommunicationsPanel({
       return localStorage.getItem("opp_test_recipient_phone") || "+919820000000";
     }
     return "+919820000000";
+  });
+  const [whatsappRemindersEnabled, setWhatsappRemindersEnabled] = useState<boolean>(() => {
+    if (typeof window !== "undefined") {
+      const saved = localStorage.getItem("opp_whatsapp_reminders_enabled");
+      if (saved !== null) return saved === "true";
+    }
+    return false;
   });
   const [savingSettings, setSavingSettings] = useState(false);
 
@@ -286,8 +293,9 @@ export function CommunicationsPanel({
         }
 
         // Resilient test mode resolution: server settings priority, fallback to localStorage
-        if (res.settings?.messaging_test_mode !== undefined && res.settings.messaging_test_mode !== null) {
-          const val = Boolean(res.settings.messaging_test_mode);
+        const s = res.settings;
+        if (s?.["messaging_test_mode"] !== undefined && s["messaging_test_mode"] !== null) {
+          const val = Boolean(s["messaging_test_mode"]);
           setTestMode(val);
           if (typeof window !== "undefined") localStorage.setItem("opp_messaging_test_mode", String(val));
         } else if (typeof window !== "undefined") {
@@ -295,13 +303,22 @@ export function CommunicationsPanel({
           if (saved !== null) setTestMode(saved === "true");
         }
 
-        if (res.settings?.test_recipient_email) {
-          setTestEmail(res.settings.test_recipient_email);
-          if (typeof window !== "undefined") localStorage.setItem("opp_test_recipient_email", res.settings.test_recipient_email);
+        if (typeof s?.["test_recipient_email"] === "string" && s["test_recipient_email"]) {
+          setTestEmail(s["test_recipient_email"]);
+          if (typeof window !== "undefined") localStorage.setItem("opp_test_recipient_email", s["test_recipient_email"]);
         }
-        if (res.settings?.test_recipient_phone) {
-          setTestPhone(res.settings.test_recipient_phone);
-          if (typeof window !== "undefined") localStorage.setItem("opp_test_recipient_phone", res.settings.test_recipient_phone);
+        if (typeof s?.["test_recipient_phone"] === "string" && s["test_recipient_phone"]) {
+          setTestPhone(s["test_recipient_phone"]);
+          if (typeof window !== "undefined") localStorage.setItem("opp_test_recipient_phone", s["test_recipient_phone"]);
+        }
+
+        if (s?.["whatsapp_reminders_enabled"] !== undefined && s["whatsapp_reminders_enabled"] !== null) {
+          const val = Boolean(s["whatsapp_reminders_enabled"]);
+          setWhatsappRemindersEnabled(val);
+          if (typeof window !== "undefined") localStorage.setItem("opp_whatsapp_reminders_enabled", String(val));
+        } else if (typeof window !== "undefined") {
+          const saved = localStorage.getItem("opp_whatsapp_reminders_enabled");
+          if (saved !== null) setWhatsappRemindersEnabled(saved === "true");
         }
 
         if (res.templates && res.templates.length > 0 && !selectedTemplateKey) {
@@ -399,9 +416,10 @@ export function CommunicationsPanel({
       });
 
       if (res.ok) {
+        const msgId = "messageId" in res && typeof res.messageId === "string" ? res.messageId : "OK";
         setTestFeedback({
           ok: true,
-          message: res.info || `Test message dispatched successfully. ID: ${res.messageId || "OK"}`,
+          message: res.info || `Test message dispatched successfully. ID: ${msgId}`,
         });
       } else {
         setTestFeedback({
@@ -458,6 +476,7 @@ export function CommunicationsPanel({
       localStorage.setItem("opp_messaging_test_mode", String(testMode));
       localStorage.setItem("opp_test_recipient_email", testEmail);
       localStorage.setItem("opp_test_recipient_phone", testPhone);
+      localStorage.setItem("opp_whatsapp_reminders_enabled", String(whatsappRemindersEnabled));
     }
 
     try {
@@ -467,6 +486,7 @@ export function CommunicationsPanel({
           testMode,
           testEmail,
           testPhone,
+          whatsappRemindersEnabled,
         },
       });
       if (res.ok) {
@@ -548,7 +568,7 @@ export function CommunicationsPanel({
       const res = await adminUploadAttendanceCsv({
         data: {
           password,
-          sessionDate: csvDate,
+          sessionDate: csvDate ?? "",
           csvContent,
         },
       });
@@ -1257,6 +1277,41 @@ export function CommunicationsPanel({
               <p className="text-xs text-muted-foreground mt-0.5">
                 Configure safety rails, test mode rerouting, and quiet hours enforcement.
               </p>
+            </div>
+
+            {/* Automated WhatsApp Reminders Master Switch */}
+            <div className="rounded-md border border-border bg-muted/20 p-4 space-y-3">
+              <div className="flex items-center justify-between">
+                <div>
+                  <div className="flex items-center gap-2">
+                    <Label htmlFor="toggle-wa-reminders" className="text-xs font-bold text-foreground">
+                      Automated WhatsApp Reminders
+                    </Label>
+                    <span
+                      className={`text-[10px] px-1.5 py-0.5 rounded font-medium ${
+                        whatsappRemindersEnabled
+                          ? "bg-emerald-500/10 text-emerald-600 border border-emerald-500/20"
+                          : "bg-rose-500/10 text-rose-600 border border-rose-500/20"
+                      }`}
+                    >
+                      {whatsappRemindersEnabled ? "Active" : "Disabled"}
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-muted-foreground mt-0.5">
+                    Controls all automated WhatsApp countdown reminders (2-hour, 15-minute countdown, Live alerts, follow-ups, and upgrade reminders). When turned off, dispatches are safely paused.
+                  </p>
+                </div>
+                <Switch
+                  id="toggle-wa-reminders"
+                  checked={whatsappRemindersEnabled}
+                  onCheckedChange={(val) => {
+                    setWhatsappRemindersEnabled(val);
+                    if (typeof window !== "undefined") {
+                      localStorage.setItem("opp_whatsapp_reminders_enabled", String(val));
+                    }
+                  }}
+                />
+              </div>
             </div>
 
             <div className="rounded-md border border-border bg-muted/20 p-4 space-y-3">

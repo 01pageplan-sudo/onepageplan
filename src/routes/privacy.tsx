@@ -5,10 +5,11 @@ import { useEffect, useState } from "react";
 import { Footer } from "@/components/site/Footer";
 import { BackToHome, Wordmark } from "@/components/site/Header";
 import { formatLongDate } from "@/lib/session";
+import { getLegalPolicyFn } from "@/lib/commerce/checkout.server";
 
-const TITLE = "Privacy Policy | The One Page Plan";
+const TITLE = "Privacy Policy | OnePagePlan";
 const DESCRIPTION =
-  "How The One Page Plan collects, uses and protects the name, email and WhatsApp number you share when you register for the Money Reality Masterclass.";
+  "How OnePagePlan collects, uses and protects the name, email, optional WhatsApp number and attribution details you share when you register.";
 
 export const Route = createFileRoute("/privacy")({
   head: () => ({
@@ -25,8 +26,6 @@ export const Route = createFileRoute("/privacy")({
   }),
   component: PrivacyPage,
 });
-
-import { getLegalPolicyFn } from "@/lib/commerce/checkout.server";
 
 function LegalShell({ title, children }: { title: string; children: React.ReactNode }) {
   const [updated, setUpdated] = useState("");
@@ -80,110 +79,127 @@ function PrivacyPage() {
   return (
     <LegalShell title="Privacy Policy">
       <p>
-        This policy explains how Manrrs Wellness LLP, which operates OnePagePlan (founded by Milan
-        Dodhia), handles the information you share with us. If you have a question about anything
-        here, write to connect@onepageplan.in.
+        This policy explains how Manrrs Wellness LLP, which operates OnePagePlan.in (founded by
+        Milan Dodhia), handles the information you share with us. If you have a question about
+        anything here, write to connect@onepageplan.in.
       </p>
 
       <Block heading="What we collect">
         <p>
-          When you register for a session we collect your name, your email address, your WhatsApp
-          number, the description you select of what you do, and the description you select of your
-          current situation.
+          When you register for a Masterclass, we collect your name, your email address, and your
+          mobile number if you choose to receive WhatsApp reminders.
         </p>
         <p>
-          We also record technical and marketing details that arrive with your visit: the page you
-          landed on, the website or advertisement that referred you, campaign tracking values in the
-          link you clicked, and your IP address for the limited purpose of preventing abuse of the
-          registration form.
+          After registration, you may optionally choose a topic you would like to understand during
+          the session or submit a question for the live Q&amp;A. We do not collect personal
+          financial balances, bank statements or account numbers through the website or the One-Page
+          Money Reality Sheet.
+        </p>
+        <p>
+          We also record limited non-personal attribution values that arrive with your visit, such
+          as campaign parameters (UTM tags), Google click identifiers (where present), referring
+          domain, landing page path, and your IP address strictly to prevent form abuse.
         </p>
       </Block>
 
       <Block heading="Why we collect it">
         <p>
-          To send you the joining link and reminders for the session you registered for, to run the
-          session, to answer you when you write to us, to shape the teaching around the situations
-          people actually report, and to send you educational emails and messages about our
-          programmes.
+          To send you confirmation, joining links and reminders for the session you registered for,
+          to run the live session and answer questions, to understand which educational channels
+          bring participants to OnePagePlan, and to administer paid educational programme enrolments
+          if you choose to enrol.
         </p>
       </Block>
 
-      <Block heading="Lawful basis">
+      <Block heading="Lawful basis and consent">
         <p>
-          We rely on your consent. You give it by submitting the registration form and by ticking the
-          consent boxes on it. You can withdraw consent at any time and we will stop sending you
-          messages.
+          We rely on your consent. You provide consent by submitting the registration form and
+          explicitly ticking the applicable consent checkboxes. You can withdraw consent at any
+          time.
         </p>
       </Block>
 
-      <Block heading="WhatsApp consent and how to withdraw it">
+      <Block heading="WhatsApp communication preference and consent">
         <p>
-          The WhatsApp box on the registration form is a separate, specific consent to receive the
-          joining link and session reminders on WhatsApp. It is unticked by default and you must tick
-          it yourself.
+          On the Masterclass registration form, you can choose between{" "}
+          <strong className="text-foreground">Email and WhatsApp</strong> (our preferred option for
+          joining links and reminders) or <strong className="text-foreground">Email only</strong>.
         </p>
         <p>
-          To stop WhatsApp messages, reply STOP to any message we send you. That ends WhatsApp
-          messaging from us. You may still receive email until you unsubscribe from email separately.
+          WhatsApp consent is only recorded when you explicitly tick the affirmative confirmation
+          box agreeing to receive Masterclass joining links and session reminders on WhatsApp. An
+          untouched default preference alone is not treated as consent, and unrelated promotional
+          messages are not preselected. We record the timestamp, source and wording version of your
+          confirmation.
+        </p>
+        <p>
+          To stop WhatsApp messages, reply STOP to any WhatsApp message we send you. That ends
+          WhatsApp messaging from us. You may still receive email until you unsubscribe from email
+          separately.
         </p>
       </Block>
 
-      <Block heading="Reminder phone calls">
+      <Block heading="Active measurement and advertising integrations">
         <p>
-          There is a second, optional consent on the form covering reminder phone calls before the
-          session. It is unticked by default and it is never required in order to register. To
-          withdraw it, email connect@onepageplan.in and ask us to stop calling. We will action it.
+          We keep third-party advertising scripts minimal. We currently use Google Ads conversion
+          measurement (with a non-personal registration identifier for deduplication) and essential
+          technical performance monitoring to understand registrations and keep the site reliable.
+        </p>
+        <p>
+          ChatGPT / OpenAI advertising pixels, Hotjar session recordings, and the Meta advertising
+          pixel are disabled by default on this website. (Note: our operational WhatsApp Business
+          Cloud API messaging is separate from Meta advertising tracking and is used solely for
+          consented session communications.)
+        </p>
+        <p>
+          We never transmit your name, email address, phone number, financial details, or optional
+          learning-interest questionnaire responses to Google Ads or any advertising platform.
         </p>
       </Block>
 
       <Block heading="Who else processes your data">
         <p>
-          We use service providers to run the programme. They receive only what they need for the
-          task they perform:
+          We use trusted service providers who receive only what is needed to perform their task:
         </p>
         <ul className="list-disc space-y-1 pl-5">
-          <li>Our email delivery provider, to send you the confirmation email and reminders.</li>
-          <li>Our WhatsApp business messaging provider, to send you WhatsApp messages.</li>
-          <li>Our webinar platform, to admit you to the live session and record attendance.</li>
-          <li>Our hosting and database provider, to store your registration securely.</li>
-          <li>Analytics tools, to understand how the website is used.</li>
+          <li>Our email delivery provider (Resend), to send confirmations and reminders.</li>
           <li>
-            Meta, which serves our advertising. The Meta Pixel on this website reports website
-            activity back to Meta so we can measure and target advertising.
+            Meta WhatsApp Cloud API, strictly to deliver consented WhatsApp joining links and
+            reminders.
           </li>
+          <li>
+            Our webinar platform (webinar.gg), to admit you to the live room and track attendance.
+          </li>
+          <li>
+            Our hosting and database providers, to store registration and enrolment records
+            securely.
+          </li>
+          <li>Our payment gateway (Razorpay), when you choose to enrol in a paid programme.</li>
+          <li>Google Ads measurement, strictly using non-personal conversion identifiers.</li>
         </ul>
         <p>We do not sell your data and we do not rent your contact details to anyone.</p>
       </Block>
 
-      <Block heading="Cookies and the Meta Pixel">
+      <Block heading="Cookies and retention">
         <p>
-          This website uses cookies and similar technology, including the Meta Pixel, to measure
-          advertising and to understand which pages people use. You can block or delete cookies in
-          your browser settings. Doing so does not stop you attending a session.
+          This website uses local browser storage and essential cookies to preserve non-personal
+          campaign attribution during your visit and prevent duplicate conversion counts. You can
+          clear or block cookies and browser storage in your browser settings at any time without
+          losing access to the session.
         </p>
-      </Block>
-
-      <Block heading="How long we keep it">
         <p>
-          We keep registration records for as long as we run the programme and you remain on our
-          list, and for a further period afterwards where we need it to meet legal, accounting or
-          record keeping obligations. When it is no longer needed we delete it or anonymise it.
+          We keep registration records only for as long as needed to run the programme and satisfy
+          legal, accounting or record-keeping obligations. Unnecessary advertising identifiers are
+          not retained indefinitely.
         </p>
       </Block>
 
       <Block heading="Your rights">
         <p>
-          You can ask us for a copy of the personal data we hold about you, ask us to correct it, ask
-          us to delete it, withdraw a consent you gave, or object to a particular use. Write to
-          connect@onepageplan.in and we will respond within a reasonable period.
-        </p>
-      </Block>
-
-      <Block heading="Security">
-        <p>
-          Registration data is stored in an access controlled database. Only the people who need it
-          to run the programme can reach it. No system is perfectly secure, so please share only what
-          the form asks for.
+          You can ask us for a copy of the personal data we hold about you, request correction or
+          deletion, withdraw consent, or object to a particular use by writing to
+          connect@onepageplan.in. Access to internal reporting is restricted to authorised
+          administrators.
         </p>
       </Block>
 
@@ -196,8 +212,8 @@ function PrivacyPage() {
 
       <Block heading="Changes and contact">
         <p>
-          If this policy changes we will update the date at the top of this page. For anything at all
-          relating to your data, write to connect@onepageplan.in.
+          If this policy changes we will update the date at the top of this page. For any privacy
+          enquiry, write to connect@onepageplan.in.
         </p>
       </Block>
     </LegalShell>

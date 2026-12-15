@@ -44,18 +44,18 @@ These are not stylistic. Breaking one is a regulatory or reputational problem.
 ## 1.4 Structural rules
 
 - **One CTA per email.** One link, one action. If an email appears to need two, it needs to be two emails.
-- **Date-agnostic for the Saturday session.** Always "this Saturday, 7:00 PM IST". Never a calendar date. This is why nothing in Sequences 1 and 2 needs rewriting week to week.
+- **Date-agnostic for the Thursday session.** Always "this Thursday, 9:00 PM IST". Never a calendar date. This is why nothing in Sequences 1 and 2 needs rewriting week to week.
 - **Cohort dates are the exception.** Sequence 3 concerns a specific cohort with a real start date, so Sequence 3 emails are keyed to cohort day 1 as a merge field, never to the purchase date. That way the sequence works regardless of how many days sit between the sale and the start.
 - **Open loop.** Every nurture email names what the next one covers. Transactional emails do not.
 - **Every email carries a subject line and preview text.** Preview text is written, never left to auto-fill from the first line.
-- Session duration is **90 minutes**. This figure is locked and supersedes 105, 110, 7:00 to 8:50 and 7:00 to 9:00 anywhere they survive. The offer opens at approximately 7:55 PM.
+- Session duration is **90 minutes**. This figure is locked and supersedes 105, 110, 7:00 to 8:50 and 7:00 to 9:00 anywhere they survive. The offer opens at approximately 9:55 PM.
 
 ## 1.5 Framework canon
 
 - **The Six-Pillar Blueprint** is the financial plan itself: Net Worth, Cash Flow, Emergency Fund, Insurance, Goals, Risk Profile.
 - **The Whole Wealth Model** is what wealth means: Financial, Physical, Relational, Career, Intellectual, Spiritual capital.
 - Only the Six-Pillar Blueprint carries a number in its name. Any "seven pillars" phrasing is retired and must be replaced wherever it is found.
-- **The Money Reality Masterclass** is the free Saturday session. **The Calm Money System** is Silver, ₹6,001 one time, lifetime access. Do not swap these names.
+- **The Money Reality Masterclass** is the free Thursday session. **The Calm Money System** is Silver, ₹6,001 one time, lifetime access. Do not swap these names.
 
 ## 1.6 Editing protocol
 
@@ -75,7 +75,7 @@ Run this against any email before it goes live.
 - [ ] No returns, income or savings claim, explicit or implied
 - [ ] Commissions phrasing present tense, if present at all
 - [ ] Tax mentioned means a CA is named in the body
-- [ ] "This Saturday", not a date, unless it is a Sequence 3 cohort email
+- [ ] "This Thursday", not a date, unless it is a Sequence 3 cohort email
 - [ ] Footer disclaimer present
 - [ ] Suppression rule correct: buyers do not receive nurture, drop-offs do not receive session reminders
 - [ ] Open loop present, if it is a nurture email
@@ -103,7 +103,7 @@ Appended to every email in every sequence, without exception.
 - A purchase exits S1 or S2 immediately, mid-sequence, and enters S3. No overlap, ever. A buyer receiving "doing it yourself, with a structure" after paying ₹6,001 is the single most damaging failure available here.
 - A registration exits S2 immediately and enters S1 at the appropriate point in the pre-session block.
 - S2 contacts receive **no** session reminders, no "we are live", no WhatsApp, no calls. They gave a first name and an email address and consented to nothing else.
-- S1 contacts who attended and S1 contacts who did not attend split at Sunday morning and rejoin at N1.
+- S1 contacts who attended and S1 contacts who did not attend split at Friday morning and rejoin at N1.
 - Nobody receives more than one email per day across all sequences.
 
 ## Personalisation, and how not to let it explode
@@ -112,18 +112,18 @@ The registration form captures two dropdowns: role and situation. **Do not build
 
 | Situation selected | Merge sentence |
 |---|---|
-| I do not actually know what I own | You told me you do not have a clear picture of what you own. That is where we start on Saturday, and it takes less time than you think. |
-| I have no idea what any of it is returning | You told me you cannot say what your money is returning. That is the arithmetic in the middle of Saturday, and you will be doing it on your own numbers. |
+| I do not actually know what I own | You told me you do not have a clear picture of what you own. That is where we start on Thursday, and it takes less time than you think. |
+| I have no idea what any of it is returning | You told me you cannot say what your money is returning. That is the arithmetic in the middle of Thursday, and you will be doing it on your own numbers. |
 | I have never checked whether my family is covered | You told me you have never checked whether your family is covered. We cover how to check, and the one clause most people have never been told about. |
-| I own things I was sold and cannot explain | You told me you own things you cannot explain. Bring one of them on Saturday. You will leave able to describe it in a sentence. |
-| My parents and my children both land on me | You told me you are the plan for the people on both sides of you. Saturday is about whether that plan holds, which is a number rather than a feeling. |
+| I own things I was sold and cannot explain | You told me you own things you cannot explain. Bring one of them on Thursday. You will leave able to describe it in a sentence. |
+| My parents and my children both land on me | You told me you are the plan for the people on both sides of you. Thursday is about whether that plan holds, which is a number rather than a feeling. |
 | I earn more than ever and nothing feels more secure | You told me you earn more than ever and nothing feels more secure. That is the most common thing people write here, and it is not a discipline problem. |
 
 Role answer is used for nothing customer-facing yet. Store it. It shapes the session, not the email.
 
 ---
 
-# PART 3: SEQUENCE 1 — REGISTRANTS
+# PART 3: SEQUENCE 1, REGISTRANTS
 
 **Titles are unchanged from the live automation.** Copy below is canonical and replaces whatever is currently in the tool. Reconcile before deploying, and log any deliberate difference in the delta table.
 
@@ -131,12 +131,12 @@ Role answer is used for nothing customer-facing yet. Store it. It shapes the ses
 
 ---
 
-### S1-01 — Registration confirmation
+### S1-01, Registration confirmation
 **Trigger:** immediately on registration
 **Subject:** Your seat is saved. Here is what to bring.
-**Preview:** This Saturday, 7:00 PM IST. Ninety minutes.
+**Preview:** This Thursday, 9:00 PM IST. Ninety minutes.
 
-Your seat is saved for this Saturday, 7:00 PM IST. Ninety minutes.
+Your seat is saved for this Thursday, 9:00 PM IST. Ninety minutes.
 
 {{situation_merge_sentence}}
 
@@ -148,18 +148,18 @@ One holding you own, with roughly what you put in and roughly when. Anything at 
 
 A quiet room, if you can manage one. The part that changes decisions sits in the last third of the session.
 
-I will never tell you which stock or which fund to buy. Not on Saturday, not ever. What you leave with is the method, so you can judge any recommendation anybody makes to you, including mine.
+I will never tell you which stock or which fund to buy. Not on Thursday, not ever. What you leave with is the method, so you can judge any recommendation anybody makes to you, including mine.
 
-**[Add this Saturday to my calendar]**
+**[Add this Thursday to my calendar]**
 
 ---
 
-### S1-02 — Reminder, 24 hours before
-**Trigger:** Friday 7:00 PM IST
-**Subject:** Tomorrow, 7:00 PM. One question to sit with tonight.
+### S1-02, Reminder, 24 hours before
+**Trigger:** Wednesday 9:00 PM IST
+**Subject:** Tomorrow, 9:00 PM. One question to sit with tonight.
 **Preview:** It is the question the whole session runs on.
 
-Tomorrow evening, 7:00 PM IST.
+Tomorrow evening, 9:00 PM IST.
 
 One question to sit with before then, because the session lands harder if you have already tried to answer it.
 
@@ -173,16 +173,16 @@ You cannot fix what you cannot describe. Tomorrow we make it describable.
 
 Pen, one holding, quiet room.
 
-**[Add tomorrow, 7:00 PM, to my calendar]**
+**[Add tomorrow, 9:00 PM, to my calendar]**
 
 ---
 
-### S1-03 — Reminder, 1 hour before
-**Trigger:** Saturday 6:00 PM IST
+### S1-03, Reminder, 1 hour before
+**Trigger:** Thursday 8:00 PM IST
 **Subject:** One hour.
 **Preview:** Pen, one holding, quiet room.
 
-We start at 7:00 PM IST.
+We start at 9:00 PM IST.
 
 Pen and paper, not a phone.
 
@@ -192,12 +192,12 @@ Somewhere quiet if you can find it.
 
 Stay to the end. The part that changes decisions is in the last third, and people who leave at the hour mark miss the only section they will still be using next year.
 
-**[Join at 7:00 PM]**
+**[Join at 9:00 PM]**
 
 ---
 
-### S1-04 — We are live
-**Trigger:** Saturday 7:00 PM IST
+### S1-04, We are live
+**Trigger:** Thursday 9:00 PM IST
 **Subject:** We are live. Come in.
 **Preview:** The room is open.
 
@@ -207,8 +207,8 @@ We have started.
 
 ---
 
-### S1-05 — Late entry, door still open
-**Trigger:** Saturday 7:20 PM IST
+### S1-05, Late entry, door still open
+**Trigger:** Thursday 9:20 PM IST
 **Subject:** Still open. You have not missed the part that matters.
 **Preview:** Twenty minutes in.
 
@@ -226,14 +226,14 @@ Bring a pen and come in.
 
 ---
 
-### S1-06 — Missed the session
-**Trigger:** Sunday morning, did not attend
+### S1-06, Missed the session
+**Trigger:** Friday morning, did not attend
 **Subject:** You missed it. Here is the one thing to do anyway.
 **Preview:** Takes an evening. Costs nothing.
 
-You registered and did not make it. That happens, and I am not going to guilt you about a Saturday evening.
+You registered and did not make it. That happens, and I am not going to guilt you about a Thursday evening.
 
-The session runs again this Saturday at 7:00 PM IST, same format, and your seat carries over. You do not need to register again.
+The session runs again this Thursday at 9:00 PM IST, same format, and your seat carries over. You do not need to register again.
 
 In the meantime, here is the exercise the whole session is built on. It takes one evening and it is genuinely the highest value hour available to you this month.
 
@@ -241,18 +241,18 @@ Open a blank sheet. Write down everything you own and everything you owe. Next t
 
 Those marked lines are the interesting ones. They are almost always where the money is quietly going.
 
-Do that, and Saturday will land twice as hard when you get there.
+Do that, and Thursday will land twice as hard when you get there.
 
-**[Come to this Saturday's session]**
+**[Come to this Thursday's session]**
 
 ---
 
-### S1-07 — Post-session follow-up
-**Trigger:** Sunday morning, attended
+### S1-07, Post-session follow-up
+**Trigger:** Friday morning, attended
 **Subject:** Your three sheets, and the one thing to do this week
 **Preview:** Everything I promised, in one place.
 
-Thank you for staying to the end on Saturday.
+Thank you for staying to the end on Thursday.
 
 Everything I promised is here: the Money Audit sheet, the Real Return calculator, and the Nomination and MWP checklist. They are yours whether or not you ever buy anything from me.
 
@@ -266,7 +266,7 @@ Starting tomorrow I will send you one short email a day for eleven days. One ide
 
 ---
 
-### S1-08 — Nurture 1: The number most people never write down
+### S1-08, Nurture 1: The number most people never write down
 **Trigger:** Day 1 after the session
 **Subject:** The number most people never write down
 **Preview:** Doubling in ten years is not the win it looks like.
@@ -283,11 +283,11 @@ Take one holding. Annual rate, minus tax, minus inflation. Fifteen minutes. Most
 
 Tomorrow: the product most people own for the wrong reason entirely.
 
-**[Come back to this Saturday's session]**
+**[Come back to this Thursday's session]**
 
 ---
 
-### S1-09 — Nurture 2: Insurance is not an investment
+### S1-09, Nurture 2: Insurance is not an investment
 **Trigger:** Day 2
 **Subject:** Insurance is not an investment
 **Preview:** Two jobs, one product, both done badly.
@@ -304,11 +304,11 @@ Most people have never separated the two, which is why the answer has never been
 
 Tomorrow: the money that is not supposed to grow at all.
 
-**[Come back to this Saturday's session]**
+**[Come back to this Thursday's session]**
 
 ---
 
-### S1-10 — Nurture 3: Your emergency cushion, sized properly
+### S1-10, Nurture 3: Your emergency cushion, sized properly
 **Trigger:** Day 3
 **Subject:** Your emergency cushion, sized properly
 **Preview:** The one pot that is not meant to perform.
@@ -325,11 +325,11 @@ The number is yours. The method is the same for everybody.
 
 Tomorrow: the cost of waiting until things are clearer.
 
-**[Come back to this Saturday's session]**
+**[Come back to this Thursday's session]**
 
 ---
 
-### S1-11 — Nurture 4: The cost of a five-year delay
+### S1-11, Nurture 4: The cost of a five-year delay
 **Trigger:** Day 4
 **Subject:** The cost of a five-year delay
 **Preview:** Time is the one input you cannot buy back.
@@ -346,11 +346,11 @@ Which is why "I will sort this out when things are clearer" is the most expensiv
 
 Tomorrow: where money leaks without anybody noticing.
 
-**[Come back to this Saturday's session]**
+**[Come back to this Thursday's session]**
 
 ---
 
-### S1-12 — Nurture 5: Where most portfolios quietly leak
+### S1-12, Nurture 5: Where most portfolios quietly leak
 **Trigger:** Day 5
 **Subject:** Where most portfolios quietly leak
 **Preview:** Four leaks. None of them feel like losses.
@@ -371,11 +371,11 @@ None of these is dramatic. Together they are usually larger than any single deci
 
 Tomorrow: the document that matters more than the spreadsheet.
 
-**[Come back to this Saturday's session]**
+**[Come back to this Thursday's session]**
 
 ---
 
-### S1-13 — Nurture 6: One page, not a spreadsheet
+### S1-13, Nurture 6: One page, not a spreadsheet
 **Trigger:** Day 6
 **Subject:** One page, not a spreadsheet
 **Preview:** Could your family act on what you have built?
@@ -392,11 +392,11 @@ While you write it, check every nomination: provident fund, bank accounts, inves
 
 Tomorrow: why most financial goals never get met.
 
-**[Come back to this Saturday's session]**
+**[Come back to this Thursday's session]**
 
 ---
 
-### S1-14 — Nurture 7: Goals with dates, not adjectives
+### S1-14, Nurture 7: Goals with dates, not adjectives
 **Trigger:** Day 7
 **Subject:** Goals with dates, not adjectives
 **Preview:** "Comfortable" is not a target.
@@ -413,11 +413,11 @@ Do one this week. The nearest one, the one arriving soonest.
 
 Tomorrow: the month that decides most investing lifetimes.
 
-**[Come back to this Saturday's session]**
+**[Come back to this Thursday's session]**
 
 ---
 
-### S1-15 — Nurture 8: The market will fall. Plan for it now.
+### S1-15, Nurture 8: The market will fall. Plan for it now.
 **Trigger:** Day 8
 **Subject:** The market will fall. Plan for it now.
 **Preview:** Decide it while you are calm.
@@ -438,11 +438,11 @@ Then put it where you will find it. When the fall comes you are not deciding und
 
 Tomorrow: what I would look at first if I opened your file.
 
-**[Come back to this Saturday's session]**
+**[Come back to this Thursday's session]**
 
 ---
 
-### S1-16 — Nurture 9: What I would check first in your file
+### S1-16, Nurture 9: What I would check first in your file
 **Trigger:** Day 9
 **Subject:** What I would check first in your file
 **Preview:** In this order, and probably not the order you expect.
@@ -463,11 +463,11 @@ Almost everybody starts at five and never gets to one. Reversing that order is m
 
 Tomorrow: doing all of this yourself, with a structure.
 
-**[Come back to this Saturday's session]**
+**[Come back to this Thursday's session]**
 
 ---
 
-### S1-17 — Nurture 10: Doing it yourself, with a structure
+### S1-17, Nurture 10: Doing it yourself, with a structure
 **Trigger:** Day 10
 **Subject:** Doing it yourself, with a structure
 **Preview:** What The Calm Money System is, and what it deliberately is not.
@@ -488,7 +488,7 @@ Nine emails and I have not asked you for anything. This is the one time I will.
 
 ---
 
-### S1-18 — Nurture 11: Last note from me
+### S1-18, Nurture 11: Last note from me
 **Trigger:** Day 11
 **Subject:** Last note from me
 **Preview:** One thing to do this week, whether or not you ever buy anything.
@@ -499,15 +499,15 @@ If you have not bought anything, that is a completely reasonable place to land a
 
 Those two things cost you an evening between them and they are worth more than most of what gets sold to people in your position.
 
-The session runs free every Saturday at 7:00 PM IST. Come back whenever you want to, bring your spouse if it would help, and ask me the difficult question in the Q and A. I answer all of them.
+The session runs free every Thursday at 9:00 PM IST. Come back whenever you want to, bring your spouse if it would help, and ask me the difficult question in the Q and A. I answer all of them.
 
 If you never buy anything from me, you should still leave knowing how this works. That was the deal from the start and it does not have an expiry date.
 
-**[Come back to this Saturday's session]**
+**[Come back to this Thursday's session]**
 
 ---
 
-# PART 4: SEQUENCE 2 — DROP-OFF NURTURE
+# PART 4: SEQUENCE 2, DROP-OFF NURTURE
 
 **Audience:** selected "I want someone to tell me which stock or fund to buy" on the qualifying screen, then joined the money notes list on the exit screen. They have a first name and an email address. Nothing else.
 
@@ -531,7 +531,7 @@ If you never buy anything from me, you should still leave knowing how this works
 
 ---
 
-### S2-01 — Day 0
+### S2-01, Day 0
 **Subject:** I said no. Here is what I am saying instead.
 **Preview:** Short emails. No stock tips. Nothing sold to you.
 
@@ -547,7 +547,7 @@ Next one: why even a correct tip usually fails, and the three things that decide
 
 ---
 
-### S2-02 — Day 2
+### S2-02, Day 2
 **Subject:** A correct tip that still loses you money
 **Preview:** The name is the smallest part of the decision.
 
@@ -567,7 +567,7 @@ Next: why the person handing you the name is usually not lying, and why that doe
 
 ---
 
-### S2-03 — Day 4
+### S2-03, Day 4
 **Subject:** Not dishonesty. Structure.
 **Preview:** I earned commissions for thirteen years. Let me be useful about it.
 
@@ -585,7 +585,7 @@ Next: the things you already own, and how few of them you actually chose.
 
 ---
 
-### S2-04 — Day 7
+### S2-04, Day 7
 **Subject:** Count what is already there
 **Preview:** Before you add anything.
 
@@ -603,7 +603,7 @@ Next: the arithmetic that tells you whether any of it worked.
 
 ---
 
-### S2-05 — Day 10
+### S2-05, Day 10
 **Subject:** It doubled in ten years and you still lost
 **Preview:** Run this on one holding.
 
@@ -623,7 +623,7 @@ Next: why your best-performing holding may still have been your worst decision.
 
 ---
 
-### S2-06 — Day 13
+### S2-06, Day 13
 **Subject:** Right, and it did not matter
 **Preview:** Selection gets the credit. Sizing decides the outcome.
 
@@ -645,7 +645,7 @@ Next: the six weeks that decide most investing lifetimes.
 
 ---
 
-### S2-07 — Day 16
+### S2-07, Day 16
 **Subject:** The gap between what it returned and what you earned
 **Preview:** Not the market's fault.
 
@@ -659,13 +659,13 @@ Which is why "what should I buy" interests me so little and "what will you do in
 
 You fix it with a rule written in advance, by a calmer version of you. Three sentences, dated, kept where you will find them: what you will do if it falls, what would have to be true before you sell, and where the money you need within three years is kept instead. It should not be here at all.
 
-I teach this properly in a free session on Saturdays. No obligation and nothing sold: [link]
+I teach this properly in a free session on Thursdays. No obligation and nothing sold: [link]
 
 Next: the largest position you hold, and it is not an investment.
 
 ---
 
-### S2-08 — Day 19
+### S2-08, Day 19
 **Subject:** Your biggest position is not a stock
 **Preview:** And almost nobody optimises it.
 
@@ -685,7 +685,7 @@ One more after this.
 
 ---
 
-### S2-09 — Day 22
+### S2-09, Day 22
 **Subject:** Last one. The door, if you want it.
 **Preview:** You are not the same person who clicked that button three weeks ago.
 
@@ -695,9 +695,9 @@ That was true about the question, not about you. If the question you are asking 
 
 Here is the test, and only you can run it. Would you now want to know how big the position should be before you know what it is? Would you want to see what you already own before adding to it? Would you want the arithmetic that tells you whether the last decade worked?
 
-If yes, the session is for you and always was. Free, every Saturday, 7:00 PM IST, ninety minutes. Bring a pen and one holding, and leave able to check anything anybody recommends to you, including anything I say.
+If yes, the session is for you and always was. Free, every Thursday, 9:00 PM IST, ninety minutes. Bring a pen and one holding, and leave able to check anything anybody recommends to you, including anything I say.
 
-**[Save my seat for this Saturday]**
+**[Save my seat for this Thursday]**
 
 If no, that is a reasonable place to land. Do the exercise from week two: a blank sheet, everything you own, everything you owe, one sentence each, and the ones you cannot explain marked. It costs an evening and it is worth more than any name I could have given you.
 
@@ -705,11 +705,11 @@ Either way, thank you for reading.
 
 ---
 
-# PART 5: SEQUENCE 3 — SILVER BUYERS
+# PART 5: SEQUENCE 3, SILVER BUYERS
 
 **Audience:** purchased The Calm Money System, ₹6,001.
 
-**Job of the sequence:** get them into the room for all three live days, then keep them moving through the ninety days. Attendance is the entire battle. Someone who pays on Saturday night and does not turn up on day one is a refund, a bad testimonial, or worse, a quiet non-attender who tells three people it did not work.
+**Job of the sequence:** get them into the room for all three live days, then keep them moving through the ninety days. Attendance is the entire battle. Someone who pays on Thursday night and does not turn up on day one is a refund, a bad testimonial, or worse, a quiet non-attender who tells three people it did not work.
 
 **Timing is keyed to cohort day 1, never to the purchase date.** Merge field `{{cohort_day1}}`. This is deliberate: the gap between the night they buy and the night the cohort starts varies, and a sequence keyed to purchase date breaks every time that gap changes.
 
@@ -732,7 +732,7 @@ Either way, thank you for reading.
 
 ---
 
-### S3-01 — Immediately on purchase
+### S3-01, Immediately on purchase
 **Subject:** You are in. Here is exactly what happens now.
 **Preview:** Three dates, one login, one thing to do this week.
 
@@ -754,7 +754,7 @@ I will write again a week before we start.
 
 ---
 
-### S3-02 — 7 days before day 1
+### S3-02, 7 days before day 1
 **Subject:** One week out. Three things to have ready.
 **Preview:** Fifteen minutes of prep changes what day one is worth.
 
@@ -776,7 +776,7 @@ Next note in five days.
 
 ---
 
-### S3-03 — 2 days before day 1
+### S3-03, 2 days before day 1
 **Subject:** Two days. What day one actually does.
 **Preview:** So you know what you are walking into.
 
@@ -798,7 +798,7 @@ Sit somewhere quiet. Have a pen. Have your sheet.
 
 ---
 
-### S3-04 — Day before day 1, 7:00 PM
+### S3-04, Day before day 1, 7:00 PM
 **Subject:** Tomorrow.
 **Preview:** Pen, sheet, quiet room, spouse if you have one.
 
@@ -818,7 +818,7 @@ If something has come up and you cannot make tomorrow, reply and tell me now rat
 
 ---
 
-### S3-05 — Day 1, 2 hours before
+### S3-05, Day 1, 2 hours before
 **Subject:** Two hours.
 **Preview:** The room opens shortly.
 
@@ -832,7 +832,7 @@ Nothing else needed.
 
 ---
 
-### S3-06 — After day 1, before day 2
+### S3-06, After day 1, before day 2
 **Subject:** Before tomorrow: your three values, on paper
 **Preview:** Ten minutes tonight, and tomorrow lands properly.
 
@@ -852,7 +852,7 @@ If you missed today, reply and tell me. Do not just turn up tomorrow hoping to c
 
 ---
 
-### S3-07 — After day 2, before day 3
+### S3-07, After day 2, before day 3
 **Subject:** Before tomorrow: one number and one date
 **Preview:** Last day tomorrow.
 
@@ -872,7 +872,7 @@ Tomorrow is also where the whole thing becomes yours rather than mine, so come.
 
 ---
 
-### S3-08 — After day 3
+### S3-08, After day 3
 **Subject:** That is the course. Now the part that matters.
 **Preview:** Mission one, this week.
 
@@ -890,7 +890,7 @@ The Inner Circle Call runs on Thursdays. Bring the question you got stuck on.
 
 ---
 
-### S3-09 — 14 days after day 3
+### S3-09, 14 days after day 3
 **Subject:** Two weeks in. The honest check.
 **Preview:** Two questions, and one of them is uncomfortable.
 
@@ -912,7 +912,7 @@ Reply to this email with which of the three it is. I read them, and it changes w
 
 ---
 
-### S3-10 — 28 days after day 3
+### S3-10, 28 days after day 3
 **Subject:** Month one. Set the rhythm now.
 **Preview:** What makes this survive the year.
 

@@ -19,6 +19,22 @@ export type AdminLead = {
   status: string;
   session_date: string | null;
   utm_source: string | null;
+  utm_medium?: string | null;
+  utm_campaign?: string | null;
+  utm_content?: string | null;
+  utm_term?: string | null;
+  gclid?: string | null;
+  gbraid?: string | null;
+  wbraid?: string | null;
+  referring_domain?: string | null;
+  registration_source?: string | null;
+  first_touch_source?: string | null;
+  channel_type?: "paid" | "organic" | "direct";
+  learning_interest?: string | null;
+  whatsapp_consent_source?: string | null;
+  whatsapp_consent_version?: string | null;
+  attendance_status?: string | null;
+  attendance_duration_seconds?: number | null;
   landing_path: string | null;
   email_sent_at: string | null;
   tags: string[];
@@ -71,7 +87,7 @@ async function syncAdminPasswordIfMatched(enteredPassword: string) {
 }
 
 export const adminDashboard = createServerFn({ method: "POST" })
-  .inputValidator((data: { password: string } & Range) => data)
+  .validator((data: { password: string } & Range) => data)
   .handler(async ({ data }) => {
     await syncAdminPasswordIfMatched(data.password);
     const { createPublicServerClient } = await import("./supabase-public.server");
@@ -156,14 +172,139 @@ export const adminDashboard = createServerFn({ method: "POST" })
         /* prework_questions query error ignored */
       }
 
+      // Enrich leads with full attribution (both base & extended migration columns),
+      // optional learning interest, worksheet downloads, and webinar attendance metrics.
+      const attrMap = new Map<string, Record<string, unknown>>();
+      const attendanceMap = new Map<string, { joins: number; totalSeconds: number }>();
+
+      try {
+        const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+        const client = supabaseAdmin || db;
+
+        // 1) Base UTM columns always exist on public.registrations
+        const { data: baseRows } = await client
+          .from("registrations" as never)
+          .select("id, utm_source, utm_medium, utm_campaign, utm_content, utm_term, referrer, landing_path" as never);
+        if (baseRows && Array.isArray(baseRows)) {
+          for (const row of baseRows as Array<Record<string, unknown>>) {
+            const rid = String(row["id"] || "");
+            if (rid) attrMap.set(rid, row);
+          }
+        }
+
+        // 2) Extended attribution, consent evidence & learning interest columns (gracefully skipped if migration pending)
+        const { data: extRows, error: extErr } = await client
+          .from("registrations" as never)
+          .select(
+            "id, gclid, gbraid, wbraid, referring_domain, registration_source, first_touch_json, learning_interest, whatsapp_consent_source, whatsapp_consent_version" as never,
+          );
+        if (!extErr && extRows && Array.isArray(extRows)) {
+          for (const row of extRows as Array<Record<string, unknown>>) {
+            const rid = String(row["id"] || "");
+            if (!rid) continue;
+            const prev = attrMap.get(rid) ?? {};
+            attrMap.set(rid, { ...prev, ...row });
+          }
+        }
+
+        // 3) Aggregate attendance & duration from webinar_event_logs by lowercase email
+        const { data: evRows } = await client
+          .from("webinar_event_logs" as never)
+          .select("email, event_type, duration_seconds" as never);
+        if (evRows && Array.isArray(evRows)) {
+          for (const ev of evRows as Array<{
+            email?: string | null;
+            event_type?: string;
+            duration_seconds?: number | null;
+          }>) {
+            const em = (ev.email || "").trim().toLowerCase();
+            if (!em) continue;
+            const cur = attendanceMap.get(em) ?? { joins: 0, totalSeconds: 0 };
+            if (ev.event_type === "join") cur.joins += 1;
+            if (ev.event_type === "leave" && ev.duration_seconds && ev.duration_seconds > 0) {
+              cur.totalSeconds += ev.duration_seconds;
+            }
+            attendanceMap.set(em, cur);
+          }
+        }
+      } catch {
+        /* non-blocking enrichment */
+      }
+
+      const { classifyChannel } = await import("./attribution");
+
       const mergedLeads = [...leadsList, ...extraNewsletterLeads]
-        .map((lead) => ({
-          ...lead,
-          question:
-            questionsMap.get(lead.id) ||
-            (lead.email ? questionsMap.get(lead.email.toLowerCase()) : null) ||
-            null,
-        }))
+        .map((lead) => {
+          const ext = attrMap.get(lead.id) ?? {};
+          const att = lead.email ? attendanceMap.get(lead.email.toLowerCase()) : undefined;
+          const firstTouchObj = ext["first_touch_json"] as
+            | { registration_source?: string; utm_source?: string }
+            | null
+            | undefined;
+
+          const utmSource = (ext["utm_source"] as string | null | undefined) ?? lead.utm_source ?? null;
+          const utmMedium = (ext["utm_medium"] as string | null | undefined) ?? null;
+          const utmCampaign = (ext["utm_campaign"] as string | null | undefined) ?? null;
+          const utmContent = (ext["utm_content"] as string | null | undefined) ?? null;
+          const utmTerm = (ext["utm_term"] as string | null | undefined) ?? null;
+          const gclid = (ext["gclid"] as string | null | undefined) ?? null;
+          const gbraid = (ext["gbraid"] as string | null | undefined) ?? null;
+          const wbraid = (ext["wbraid"] as string | null | undefined) ?? null;
+          const referringDomain =
+            (ext["referring_domain"] as string | null | undefined) ??
+            (ext["referrer"] as string | null | undefined) ??
+            null;
+          const registrationSource =
+            (ext["registration_source"] as string | null | undefined) ?? null;
+
+          const channelType = classifyChannel({
+            utm_source: utmSource,
+            utm_medium: utmMedium,
+            gclid,
+            gbraid,
+            wbraid,
+            referring_domain: referringDomain,
+            registration_source: registrationSource,
+          });
+
+          const attendedByTag = (lead.tags ?? []).includes("attended");
+          const attendanceStatus =
+            lead.status === "attended" || attendedByTag || (att && att.joins > 0)
+              ? "attended"
+              : lead.status === "dropped_off"
+                ? "dropped_off"
+                : lead.status === "no_show"
+                  ? "no_show"
+                  : null;
+
+          return {
+            ...lead,
+            utm_source: utmSource,
+            utm_medium: utmMedium,
+            utm_campaign: utmCampaign,
+            utm_content: utmContent,
+            utm_term: utmTerm,
+            gclid,
+            gbraid,
+            wbraid,
+            referring_domain: referringDomain,
+            registration_source: registrationSource,
+            first_touch_source:
+              firstTouchObj?.registration_source || firstTouchObj?.utm_source || null,
+            channel_type: channelType,
+            learning_interest: (ext["learning_interest"] as string | null | undefined) ?? null,
+            whatsapp_consent_source:
+              (ext["whatsapp_consent_source"] as string | null | undefined) ?? null,
+            whatsapp_consent_version:
+              (ext["whatsapp_consent_version"] as string | null | undefined) ?? null,
+            attendance_status: attendanceStatus,
+            attendance_duration_seconds: att && att.totalSeconds > 0 ? att.totalSeconds : null,
+            question:
+              questionsMap.get(lead.id) ||
+              (lead.email ? questionsMap.get(lead.email.toLowerCase()) : null) ||
+              null,
+          };
+        })
         .sort(
           (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime(),
         );
@@ -187,7 +328,7 @@ export const adminDashboard = createServerFn({ method: "POST" })
 
 /** Saves edited copy for one email. Blank fields fall back to the default copy. */
 export const adminSaveTemplate = createServerFn({ method: "POST" })
-  .inputValidator(
+  .validator(
     (data: {
       password: string;
       key: string;
@@ -218,7 +359,7 @@ export const adminSaveTemplate = createServerFn({ method: "POST" })
 
 /** Puts one email back to its original copy. */
 export const adminResetTemplate = createServerFn({ method: "POST" })
-  .inputValidator((data: { password: string; key: string }) => data)
+  .validator((data: { password: string; key: string }) => data)
   .handler(async ({ data }) => {
     const { createPublicServerClient } = await import("./supabase-public.server");
     const { error } = await createPublicServerClient().rpc("admin_reset_template", {
@@ -236,7 +377,7 @@ export const adminResetTemplate = createServerFn({ method: "POST" })
 
 /** Renders one email exactly as it will go out, for the preview pane. */
 export const adminPreviewTemplate = createServerFn({ method: "POST" })
-  .inputValidator(
+  .validator(
     (data: {
       password: string;
       key: string;
@@ -277,7 +418,7 @@ export const adminPreviewTemplate = createServerFn({ method: "POST" })
 
 
 export const adminSetTag = createServerFn({ method: "POST" })
-  .inputValidator((data: { password: string; registrationId: string; tag: string; add: boolean }) => data)
+  .validator((data: { password: string; registrationId: string; tag: string; add: boolean }) => data)
   .handler(async ({ data }) => {
     const { createPublicServerClient } = await import("./supabase-public.server");
     const { error } = await createPublicServerClient().rpc("admin_set_tag", {
@@ -296,7 +437,7 @@ export const adminSetTag = createServerFn({ method: "POST" })
   });
 
 export const adminDeleteLead = createServerFn({ method: "POST" })
-  .inputValidator((data: { password: string; registrationId: string }) => data)
+  .validator((data: { password: string; registrationId: string }) => data)
   .handler(async ({ data }) => {
     const { createPublicServerClient } = await import("./supabase-public.server");
     const { error } = await createPublicServerClient().rpc("admin_delete_lead", {
@@ -313,7 +454,7 @@ export const adminDeleteLead = createServerFn({ method: "POST" })
   });
 
 export const adminUpdateLead = createServerFn({ method: "POST" })
-  .inputValidator(
+  .validator(
     (data: {
       password: string;
       id: string;
@@ -417,7 +558,7 @@ export const adminUpdateLead = createServerFn({ method: "POST" })
   });
 
 export const adminSaveSettings = createServerFn({ method: "POST" })
-  .inputValidator((data: { password: string; settings: Partial<AdminSettings> }) => data)
+  .validator((data: { password: string; settings: Partial<AdminSettings> }) => data)
   .handler(async ({ data }) => {
     const { createPublicServerClient } = await import("./supabase-public.server");
     const { error } = await createPublicServerClient().rpc("admin_save_email_settings", {
@@ -435,7 +576,7 @@ export const adminSaveSettings = createServerFn({ method: "POST" })
 
 /** Queues one template for a list of people, then sends the queue straight away. */
 export const adminSendEmails = createServerFn({ method: "POST" })
-  .inputValidator(
+  .validator(
     (data: {
       password: string;
       template: string;
@@ -487,7 +628,7 @@ export const adminSendEmails = createServerFn({ method: "POST" })
 
 /** Sends whatever is due right now, without waiting for the schedule. */
 export const adminRunDispatch = createServerFn({ method: "POST" })
-  .inputValidator((data: { password: string }) => data)
+  .validator((data: { password: string }) => data)
   .handler(async ({ data }) => {
     const { createPublicServerClient } = await import("./supabase-public.server");
     const automation = await import("./email-automation.server");
@@ -510,6 +651,52 @@ export const adminRunDispatch = createServerFn({ method: "POST" })
     }
   });
 
+/** Sends the 15-minute countdown reminder to all consented webinar leads immediately. */
+export const adminSend15mReminderToAllLeads = createServerFn({ method: "POST" })
+  .validator((data: { password: string }) => data)
+  .handler(async ({ data }) => {
+    const { createPublicServerClient } = await import("./supabase-public.server");
+    const automation = await import("./email-automation.server");
+    try {
+      const db = createPublicServerClient();
+      const { error } = await db.rpc("admin_get_email_settings", { p_password: data.password });
+      if (error) {
+        return {
+          ok: false as const,
+          error: unauthorized(error.message) ? "Wrong password." : "Could not verify admin permissions.",
+        };
+      }
+      if (process.env["WHATSAPP_ENABLED"] === "false" || process.env["WHATSAPP_REMINDERS_ENABLED"] === "false") {
+        return {
+          ok: false as const,
+          error: "WhatsApp reminders are currently disabled. Reactivate them in Settings to send.",
+        };
+      }
+      try {
+        const { data: cfg } = await db
+          .from("app_config" as never)
+          .select("value")
+          .eq("key" as never, "whatsapp_reminders_enabled")
+          .maybeSingle();
+        if (cfg && (cfg as any).value === "false") {
+          return {
+            ok: false as const,
+            error: "WhatsApp reminders are currently disabled. Reactivate them in Settings to send.",
+          };
+        }
+      } catch {
+        /* fallback */
+      }
+      const whatsapp = await automation.dispatchDueWebinarWhatsAppReminders(db, data.password, {
+        forceTemplate: "reminder-15m",
+      });
+      return { ok: true as const, whatsapp };
+    } catch (error) {
+      console.error("adminSend15mReminderToAllLeads failed:", error);
+      return { ok: false as const, error: "Could not dispatch 15-minute reminders." };
+    }
+  });
+
 type DnsAnswer = { data?: string };
 
 async function dnsLookup(name: string, type: string): Promise<string[]> {
@@ -529,7 +716,7 @@ async function dnsLookup(name: string, type: string): Promise<string[]> {
 }
 
 export const adminDeliverabilityCheck = createServerFn({ method: "POST" })
-  .inputValidator((data: { password: string; domain?: string | undefined }) => data)
+  .validator((data: { password: string; domain?: string | undefined }) => data)
   .handler(async ({ data }) => {
     const { createPublicServerClient } = await import("./supabase-public.server");
     const { error } = await createPublicServerClient().rpc("admin_get_email_settings", {
@@ -588,7 +775,7 @@ export type AdminWebinarLog = {
 
 /** The raw webinar.gg request/response log, newest first. */
 export const adminWebinarLogs = createServerFn({ method: "POST" })
-  .inputValidator((data: { password: string }) => data)
+  .validator((data: { password: string }) => data)
   .handler(async ({ data }) => {
     const { createPublicServerClient } = await import("./supabase-public.server");
     const { data: rows, error } = await createPublicServerClient().rpc("admin_webinar_logs", {
@@ -633,7 +820,7 @@ export type AdminWhatsAppStats = {
 };
 
 export const adminWhatsAppDashboard = createServerFn({ method: "POST" })
-  .inputValidator((data: { password: string }) => data)
+  .validator((data: { password: string }) => data)
   .handler(async ({ data }) => {
     const { createPublicServerClient } = await import("./supabase-public.server");
     const { data: dashboard, error } = await createPublicServerClient().rpc(
@@ -705,7 +892,7 @@ export type AdminWebinarHistoricalSession = {
 };
 
 export const adminHistoricalWebinarLogs = createServerFn({ method: "POST" })
-  .inputValidator((data: { password: string; sessionDate?: string | null }) => data)
+  .validator((data: { password: string; sessionDate?: string | null }) => data)
   .handler(async ({ data }) => {
     const { createPublicServerClient } = await import("./supabase-public.server");
     const db = createPublicServerClient();
@@ -869,7 +1056,7 @@ export const adminHistoricalWebinarLogs = createServerFn({ method: "POST" })
   });
 
 export const adminRegisterWhatsAppNumber = createServerFn({ method: "POST" })
-  .inputValidator((data: { password: string; pin: string; token?: string; phoneNumberId?: string }) => data)
+  .validator((data: { password: string; pin: string; token?: string; phoneNumberId?: string }) => data)
   .handler(async ({ data }) => {
     const { createPublicServerClient } = await import("./supabase-public.server");
     const db = createPublicServerClient();
@@ -961,7 +1148,7 @@ export type WhatsAppInboxData = {
 };
 
 export const adminGetWhatsAppInbox = createServerFn({ method: "POST" })
-  .inputValidator((data: { password: string }) => data)
+  .validator((data: { password: string }) => data)
   .handler(async ({ data }) => {
     const { createPublicServerClient } = await import("./supabase-public.server");
     const { normaliseWhatsAppPhone } = await import("@/services/whatsapp/whatsapp.server");
@@ -1199,7 +1386,7 @@ export const adminGetWhatsAppInbox = createServerFn({ method: "POST" })
   });
 
 export const adminMarkWhatsAppRead = createServerFn({ method: "POST" })
-  .inputValidator((data: { password: string; phone: string }) => data)
+  .validator((data: { password: string; phone: string }) => data)
   .handler(async ({ data }) => {
     const { createPublicServerClient } = await import("./supabase-public.server");
     const db = createPublicServerClient();
@@ -1226,7 +1413,7 @@ export const adminMarkWhatsAppRead = createServerFn({ method: "POST" })
   });
 
 export const adminSendWhatsAppDirectReply = createServerFn({ method: "POST" })
-  .inputValidator((data: { password: string; phone: string; message: string; registrationId?: string | null }) => data)
+  .validator((data: { password: string; phone: string; message: string; registrationId?: string | null }) => data)
   .handler(async ({ data }) => {
     const { createPublicServerClient } = await import("./supabase-public.server");
     const { sendWhatsAppTextMessage, normaliseWhatsAppPhone } = await import("@/services/whatsapp/whatsapp.server");
@@ -1297,7 +1484,7 @@ export const adminSendWhatsAppDirectReply = createServerFn({ method: "POST" })
   });
 
 export const adminSimulateInboundWhatsAppMessage = createServerFn({ method: "POST" })
-  .inputValidator(
+  .validator(
     (data: {
       password: string;
       phone: string;
@@ -1382,7 +1569,7 @@ export const adminSimulateInboundWhatsAppMessage = createServerFn({ method: "POS
   });
 
 export const adminDeleteWhatsAppThread = createServerFn({ method: "POST" })
-  .inputValidator((data: { password: string; phone: string }) => data)
+  .validator((data: { password: string; phone: string }) => data)
   .handler(async ({ data }) => {
     const { createPublicServerClient } = await import("./supabase-public.server");
     const { normaliseWhatsAppPhone } = await import("@/services/whatsapp/whatsapp.server");
@@ -1418,7 +1605,7 @@ export const adminDeleteWhatsAppThread = createServerFn({ method: "POST" })
   });
 
 export const adminDeleteWhatsAppMessage = createServerFn({ method: "POST" })
-  .inputValidator((data: { password: string; id: string; direction: "inbound" | "outbound" }) => data)
+  .validator((data: { password: string; id: string; direction: "inbound" | "outbound" }) => data)
   .handler(async ({ data }) => {
     const { createPublicServerClient } = await import("./supabase-public.server");
     const db = createPublicServerClient();
@@ -1523,6 +1710,14 @@ export type AdminReferralConversion = {
   created_at: string;
 };
 
+export type SerializableJson =
+  | string
+  | number
+  | boolean
+  | null
+  | SerializableJson[]
+  | { [key: string]: SerializableJson };
+
 export type AdminReconciliationFlag = {
   id: string;
   razorpay_payment_id: string | null;
@@ -1530,13 +1725,13 @@ export type AdminReconciliationFlag = {
   email: string | null;
   amount: number | null;
   issue_type: string;
-  details: Record<string, unknown>;
+  details: Record<string, SerializableJson>;
   resolved: boolean;
   flagged_at: string;
 };
 
 export const adminGetCommerceDashboard = createServerFn({ method: "POST" })
-  .inputValidator((data: { password: string }) => data)
+  .validator((data: { password: string }) => data)
   .handler(async ({ data }) => {
     await syncAdminPasswordIfMatched(data.password);
     const { createPublicServerClient } = await import("./supabase-public.server");
@@ -1646,7 +1841,7 @@ export const adminGetCommerceDashboard = createServerFn({ method: "POST" })
   });
 
 export const adminSaveCommerceSettings = createServerFn({ method: "POST" })
-  .inputValidator((data: { password: string; settings: Record<string, unknown> }) => data)
+  .validator((data: { password: string; settings: Record<string, unknown> }) => data)
   .handler(async ({ data }) => {
     const { createPublicServerClient } = await import("./supabase-public.server");
     const db = createPublicServerClient();
@@ -1657,7 +1852,7 @@ export const adminSaveCommerceSettings = createServerFn({ method: "POST" })
     }
 
     try {
-      const payload = {
+      const payload: Record<string, unknown> = {
         ...data.settings,
         updated_at: new Date().toISOString(),
       };
@@ -1684,7 +1879,7 @@ export const adminSaveCommerceSettings = createServerFn({ method: "POST" })
   });
 
 export const adminProcessRefund = createServerFn({ method: "POST" })
-  .inputValidator((data: { password: string; orderId: string }) => data)
+  .validator((data: { password: string; orderId: string }) => data)
   .handler(async ({ data }) => {
     const { createPublicServerClient } = await import("./supabase-public.server");
     const db = createPublicServerClient();
@@ -1738,7 +1933,7 @@ export const adminProcessRefund = createServerFn({ method: "POST" })
   });
 
 export const adminCreateManualGrant = createServerFn({ method: "POST" })
-  .inputValidator(
+  .validator(
     (data: {
       password: string;
       email: string;
@@ -1783,7 +1978,7 @@ export const adminCreateManualGrant = createServerFn({ method: "POST" })
   });
 
 export const adminRunReconciliation = createServerFn({ method: "POST" })
-  .inputValidator((data: { password: string }) => data)
+  .validator((data: { password: string }) => data)
   .handler(async ({ data }) => {
     const { createPublicServerClient } = await import("./supabase-public.server");
     const db = createPublicServerClient();
@@ -1798,7 +1993,7 @@ export const adminRunReconciliation = createServerFn({ method: "POST" })
   });
 
 export const adminBulkUploadMembers = createServerFn({ method: "POST" })
-  .inputValidator((data: { password: string; users: Array<Record<string, unknown>> }) => data)
+  .validator((data: { password: string; users: Array<Record<string, unknown>> }) => data)
   .handler(async ({ data }) => {
     const { createPublicServerClient } = await import("./supabase-public.server");
     const db = createPublicServerClient();
@@ -1945,7 +2140,7 @@ export const adminBulkUploadMembers = createServerFn({ method: "POST" })
   });
 
 export const adminSaveDiscountCode = createServerFn({ method: "POST" })
-  .inputValidator(
+  .validator(
     (data: {
       password: string;
       code: string;
@@ -1993,7 +2188,7 @@ export const adminSaveDiscountCode = createServerFn({ method: "POST" })
   });
 
 export const adminToggleDiscountCode = createServerFn({ method: "POST" })
-  .inputValidator(
+  .validator(
     (data: {
       password: string;
       id: string;
@@ -2027,7 +2222,7 @@ export const adminToggleDiscountCode = createServerFn({ method: "POST" })
   });
 
 export const adminDeleteDiscountCode = createServerFn({ method: "POST" })
-  .inputValidator(
+  .validator(
     (data: {
       password: string;
       id: string;
@@ -2060,7 +2255,7 @@ export const adminDeleteDiscountCode = createServerFn({ method: "POST" })
   });
 
 export const adminSaveReferralPartner = createServerFn({ method: "POST" })
-  .inputValidator(
+  .validator(
     (data: {
       password: string;
       code: string;
@@ -2117,7 +2312,7 @@ export interface AdminCompletionTemplate {
 }
 
 export const adminSaveCompletionTemplate = createServerFn({ method: "POST" })
-  .inputValidator(
+  .validator(
     (data: {
       password: string;
       slug: string;
@@ -2154,7 +2349,7 @@ export const adminSaveCompletionTemplate = createServerFn({ method: "POST" })
   });
 
 export const adminRollbackCompletionTemplate = createServerFn({ method: "POST" })
-  .inputValidator(
+  .validator(
     (data: {
       password: string;
       slug: string;
@@ -2189,7 +2384,7 @@ export const adminRollbackCompletionTemplate = createServerFn({ method: "POST" }
 
 // PROMPT 4: MESSAGING ADMIN FUNCTIONS
 export const adminGetMessagingData = createServerFn({ method: "POST" })
-  .inputValidator((data: { password: string }) => data)
+  .validator((data: { password: string }) => data)
   .handler(async ({ data }) => {
     const { createPublicServerClient } = await import("./supabase-public.server");
     const db = createPublicServerClient();
@@ -2211,7 +2406,7 @@ export const adminGetMessagingData = createServerFn({ method: "POST" })
       const unifiedResult = await getUnifiedTemplateRegistry();
 
       // Read settings with fallback cascade
-      let currentSettings: Record<string, unknown> = {};
+      let currentSettings: Record<string, SerializableJson> = {};
       try {
         const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
         const client = supabaseAdmin || db;
@@ -2220,13 +2415,13 @@ export const adminGetMessagingData = createServerFn({ method: "POST" })
           .select("messaging_test_mode, test_recipient_email, test_recipient_phone")
           .eq("id" as never, 1)
           .maybeSingle();
-        if (sRes?.data) currentSettings = { ...(sRes.data as any) };
+        if (sRes?.data) currentSettings = { ...(sRes.data as Record<string, SerializableJson>) };
       } catch {
         /* fallback */
       }
 
       // Check app_config if test mode not resolved
-      if (currentSettings.messaging_test_mode === undefined) {
+      if (currentSettings["messaging_test_mode"] === undefined) {
         try {
           const { data: cfgRow } = await db
             .from("app_config" as never)
@@ -2234,7 +2429,7 @@ export const adminGetMessagingData = createServerFn({ method: "POST" })
             .eq("key" as never, "messaging_test_mode")
             .maybeSingle();
           if (cfgRow) {
-            currentSettings.messaging_test_mode = (cfgRow as any).value === "true";
+            currentSettings["messaging_test_mode"] = (cfgRow as { value?: string }).value === "true";
           }
         } catch {
           /* fallback */
@@ -2242,9 +2437,27 @@ export const adminGetMessagingData = createServerFn({ method: "POST" })
       }
 
       // Check server process env
-      if (currentSettings.messaging_test_mode === undefined && process.env["OPP_MESSAGING_TEST_MODE"]) {
-        currentSettings.messaging_test_mode = process.env["OPP_MESSAGING_TEST_MODE"] === "true";
+      if (currentSettings["messaging_test_mode"] === undefined && process.env["OPP_MESSAGING_TEST_MODE"]) {
+        currentSettings["messaging_test_mode"] = process.env["OPP_MESSAGING_TEST_MODE"] === "true";
       }
+
+      // Check WhatsApp reminders setting
+      let waReminders =
+        process.env["WHATSAPP_REMINDERS_ENABLED"] !== "false" &&
+        process.env["WHATSAPP_ENABLED"] !== "false";
+      try {
+        const { data: waCfg } = await db
+          .from("app_config" as never)
+          .select("value")
+          .eq("key" as never, "whatsapp_reminders_enabled")
+          .maybeSingle();
+        if (waCfg && (waCfg as { value?: string }).value !== undefined) {
+          waReminders = (waCfg as { value?: string }).value === "true";
+        }
+      } catch {
+        /* fallback */
+      }
+      currentSettings["whatsapp_reminders_enabled"] = waReminders;
 
       const safeQuery = async <T>(promise: PromiseLike<{ data: T | null; error: any }>): Promise<{ data: T | null }> => {
         try {
@@ -2295,7 +2508,7 @@ export const adminGetMessagingData = createServerFn({ method: "POST" })
   });
 
 export const adminSyncMetaTemplates = createServerFn({ method: "POST" })
-  .inputValidator((data: { password: string }) => data)
+  .validator((data: { password: string }) => data)
   .handler(async ({ data }) => {
     const { createPublicServerClient } = await import("./supabase-public.server");
     const db = createPublicServerClient();
@@ -2327,7 +2540,7 @@ export const adminSyncMetaTemplates = createServerFn({ method: "POST" })
   });
 
 export const adminSyncResendDelivery = createServerFn({ method: "POST" })
-  .inputValidator((data: { password: string }) => data)
+  .validator((data: { password: string }) => data)
   .handler(async ({ data }) => {
     const { createPublicServerClient } = await import("./supabase-public.server");
     const db = createPublicServerClient();
@@ -2363,7 +2576,7 @@ export const adminSyncResendDelivery = createServerFn({ method: "POST" })
           function inferTemplateKey(subject: string): string | null {
             const s = (subject || "").toLowerCase();
             if (s.includes("seat is saved") || s.includes("confirmation")) return "confirmation";
-            if (s.includes("tomorrow, 7:00 pm") || s.includes("24 hours")) return "reminder_24h";
+            if (s.includes("tomorrow, 9:00 pm") || s.includes("tomorrow, 7:00 pm") || s.includes("24 hours")) return "reminder_24h";
             if (s.includes("1 hour") || s.includes("one hour") || s.includes("begin in 1 hour")) return "reminder_1h";
             if (s.includes("we are live") || s.includes("live now")) return "live_now";
             if (s.includes("door still open") || s.includes("still open") || s.includes("late entry")) return "late_entry";
@@ -2552,7 +2765,7 @@ export const adminSyncResendDelivery = createServerFn({ method: "POST" })
   });
 
 export const adminSaveMessageTemplate = createServerFn({ method: "POST" })
-  .inputValidator(
+  .validator(
     (data: {
       password: string;
       key: string;
@@ -2590,12 +2803,13 @@ export const adminSaveMessageTemplate = createServerFn({ method: "POST" })
   });
 
 export const adminToggleMessagingSettings = createServerFn({ method: "POST" })
-  .inputValidator(
+  .validator(
     (data: {
       password: string;
       testMode: boolean;
       testEmail?: string;
       testPhone?: string;
+      whatsappRemindersEnabled?: boolean;
     }) => data,
   )
   .handler(async ({ data }) => {
@@ -2609,6 +2823,9 @@ export const adminToggleMessagingSettings = createServerFn({ method: "POST" })
 
     // Always keep server memory / process state in sync
     process.env["OPP_MESSAGING_TEST_MODE"] = String(data.testMode);
+    if (data.whatsappRemindersEnabled !== undefined) {
+      process.env["WHATSAPP_REMINDERS_ENABLED"] = String(data.whatsappRemindersEnabled);
+    }
 
     try {
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -2641,6 +2858,19 @@ export const adminToggleMessagingSettings = createServerFn({ method: "POST" })
           );
       } catch {
         // continue
+      }
+
+      if (data.whatsappRemindersEnabled !== undefined) {
+        try {
+          await client
+            .from("app_config" as never)
+            .upsert(
+              { key: "whatsapp_reminders_enabled", value: String(data.whatsappRemindersEnabled) } as never,
+              { onConflict: "key" },
+            );
+        } catch {
+          // continue
+        }
       }
 
       if (data.testEmail) {
@@ -2676,7 +2906,7 @@ export const adminToggleMessagingSettings = createServerFn({ method: "POST" })
   });
 
 export const adminUploadAttendanceCsv = createServerFn({ method: "POST" })
-  .inputValidator(
+  .validator(
     (data: {
       password: string;
       sessionDate: string;
@@ -2785,7 +3015,7 @@ export const adminSendTestMessage = createServerFn({ method: "POST" })
         product_name: "The Calm Money System",
         checkout_mrc_url: "https://onepageplan.in",
         resume_checkout_url: "https://onepageplan.in",
-        session_date: "Saturday, 7:00 PM IST",
+        session_date: "Thursday, 9:00 PM IST",
         room_url: "https://onepageplan.in/room",
         magic_link: "https://onepageplan.in/room",
         unsubscribe_url: "https://onepageplan.in",
@@ -2917,7 +3147,7 @@ export const adminSendTestMessage = createServerFn({ method: "POST" })
   });
 
 export const adminGetWebinarConfig = createServerFn({ method: "POST" })
-  .inputValidator((data: { password: string }) => data)
+  .validator((data: { password: string }) => data)
   .handler(async ({ data }) => {
     const { createPublicServerClient } = await import("./supabase-public.server");
     const db = createPublicServerClient();
@@ -2970,7 +3200,7 @@ export const adminGetWebinarConfig = createServerFn({ method: "POST" })
   });
 
 export const adminUpdateWebinarId = createServerFn({ method: "POST" })
-  .inputValidator((data: { password: string; webinarId: string }) => data)
+  .validator((data: { password: string; webinarId: string }) => data)
   .handler(async ({ data }) => {
     const { createPublicServerClient } = await import("./supabase-public.server");
     const db = createPublicServerClient();

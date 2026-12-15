@@ -3,6 +3,7 @@ import {
   sendChatGPTConversionEvents,
   getChatGPTConversionApiKey,
   getChatGPTPixelId,
+  isChatGPTAdsEnabled,
   type ChatGPTConversionEventItem,
 } from "@/lib/chatgpt-conversion.server";
 
@@ -15,6 +16,7 @@ export const Route = createFileRoute("/api/public/chatgpt-conversion")({
   server: {
     handlers: {
       GET: async () => {
+        const enabled = isChatGPTAdsEnabled();
         const hasKey = getChatGPTConversionApiKey().length > 0;
         const pixelId = getChatGPTPixelId();
 
@@ -35,7 +37,8 @@ export const Route = createFileRoute("/api/public/chatgpt-conversion")({
 
         return new Response(
           JSON.stringify({
-            status: "active",
+            status: enabled ? "active" : "disabled",
+            enabled,
             endpoint: "/api/public/chatgpt-conversion",
             service: "ChatGPT / OpenAI Ads Conversion API Relay",
             configured: hasKey,

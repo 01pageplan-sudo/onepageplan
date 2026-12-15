@@ -199,7 +199,7 @@ function RoomPage() {
               below.
             </p>
             <div className="mt-5 flex flex-col gap-3">
-              <Button onClick={open}>Register again →</Button>
+              <Button onClick={() => open("room_page")}>Register again →</Button>
               <Button variant="outline" onClick={() => setPhase("form")}>
                 Try another email
               </Button>

@@ -128,7 +128,7 @@ const EXTERNAL_ESSAYS = [
 ];
 
 function BlogIndexPage() {
-  const featuredArticle = ARTICLES[0];
+  const featuredArticle = ARTICLES[0]!;
   const regularArticles = ARTICLES.slice(1);
 
   return (
@@ -161,7 +161,7 @@ function BlogIndexPage() {
                 Blog &amp; Financial Notes
               </h1>
               <p className="text-base sm:text-lg text-muted-foreground max-w-2xl leading-relaxed">
-                Essays, arithmetic, and frameworks on building your own plan — moving away from
+                Essays, arithmetic, and frameworks on building your own plan, moving away from
                 isolated products to seeing your family&apos;s financial life as a whole.
               </p>
             </header>

@@ -151,7 +151,7 @@ export async function handleSubmitRewardRequest(
           ok: false,
           retryable: true,
           error:
-            "Reward claim service is temporarily unavailable. Your reward status was not modified—please try again.",
+            "Reward claim service is temporarily unavailable. Your reward status was not modified. Please try again.",
         },
         { status: 503 },
       );
@@ -186,7 +186,7 @@ export async function handleSubmitRewardRequest(
           ok: false,
           retryable: true,
           error:
-            "Failed to process reward claim transactionally. No changes were saved—please try again.",
+            "Failed to process reward claim transactionally. No changes were saved. Please try again.",
         },
         { status: 500 },
       );

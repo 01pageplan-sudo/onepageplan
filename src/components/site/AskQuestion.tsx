@@ -69,7 +69,7 @@ export function AskQuestion() {
           Attendance Priority : Answered Live
         </span>
         <span className="text-xs font-medium text-muted-foreground">
-          This Saturday, 7:00 PM IST
+          This Thursday, 9:00 PM IST
         </span>
       </div>
 
@@ -77,7 +77,7 @@ export function AskQuestion() {
         What is your biggest unanswered money question?
       </h2>
       <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
-        Milan reviews every submission before Saturday and answers them live during the session.
+        Milan reviews every submission before Thursday and answers them live during the session.
         Submitting your question creates your personal stake in the masterclass: be in the room to
         hear your exact question unpacked.
       </p>
@@ -85,10 +85,10 @@ export function AskQuestion() {
       {sent ? (
         <div className="mt-6 rounded-lg border border-[var(--brass)]/40 bg-[var(--brass)]/10 p-5">
           <p className="text-base font-bold text-primary">
-            ✓ Your question is in Milan&apos;s session notes for Saturday.
+            ✓ Your question is in Milan&apos;s session notes for Thursday.
           </p>
           <p className="mt-2 text-sm text-muted-foreground leading-relaxed">
-            Milan will address it live in the final third of the session. Set your calendar for this Saturday at 7:00 PM IST to make sure you are in the room when it is answered.
+            Milan will address it live in the final third of the session. Set your calendar for this Thursday at 9:00 PM IST to make sure you are in the room when it is answered.
           </p>
           <p className="mt-3 text-xs text-muted-foreground">
             All submissions are confidential. Only the scenario and arithmetic are discussed.
@@ -136,7 +136,7 @@ export function AskQuestion() {
               ? "Sending..."
               : status === "error"
                 ? "Try again"
-                : "Submit my question for Saturday's live session →"}
+                : "Submit my question for Thursday's live session →"}
           </Button>
         </form>
       )}

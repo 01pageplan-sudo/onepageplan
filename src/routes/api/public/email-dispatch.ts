@@ -100,10 +100,13 @@ async function handle(request: Request) {
   }
 
   try {
+    const forceParam = url.searchParams.get("force")?.trim();
+    const dispatchOptions = forceParam ? { forceTemplate: forceParam } : undefined;
+
     let legacyResult: unknown = null;
     try {
       const { runDispatch } = await import("@/lib/email-automation.server");
-      legacyResult = await runDispatch(40);
+      legacyResult = await runDispatch(40, undefined, dispatchOptions);
     } catch (legacyErr) {
       const legacyMsg =
         legacyErr instanceof Error

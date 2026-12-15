@@ -89,7 +89,7 @@ export function RazorpayButton({
         amount: orderData.amount,
         currency: orderData.currency || "INR",
         name: "The One Page Plan",
-        description: "The Calm Money System — Lifetime Course & Implementation Pack",
+        description: "The Calm Money System: Lifetime Course and Implementation Pack",
         order_id: orderData.orderId,
         prefill: {
           name,

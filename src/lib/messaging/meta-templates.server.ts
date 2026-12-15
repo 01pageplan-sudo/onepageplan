@@ -41,7 +41,7 @@ const CORE_META_TEMPLATES: TemplateDefinition[] = [
     metaTemplateName: "webinar_confirmation",
     metaLanguage: "en",
     metaApprovalStatus: "APPROVED",
-    body: `Hello {{1}},\n\nYour seat for The One Page Plan masterclass is confirmed.\n\nDate & Time: 7:00 PM IST\nLive Room: {{2}}\n\nSee you inside!`,
+    body: `Hello {{1}},\n\nYour seat for The One Page Plan masterclass is confirmed.\n\nDate & Time: 9:00 PM IST\nLive Room: {{2}}\n\nSee you inside!`,
     variables: ["first_name", "room_url"],
     isActive: true,
   },
@@ -52,7 +52,7 @@ const CORE_META_TEMPLATES: TemplateDefinition[] = [
     metaTemplateName: "webinar_reminder_2h",
     metaLanguage: "en",
     metaApprovalStatus: "APPROVED",
-    body: `Hello {{1}},\n\nWe start The One Page Plan masterclass in 2 hours at 7:00 PM IST.\n\nRoom link:\n{{2}}\n\nPlease join 5 minutes early.`,
+    body: `Hello {{1}},\n\nWe start The One Page Plan masterclass in 2 hours at 9:00 PM IST.\n\nRoom link:\n{{2}}\n\nPlease join 5 minutes early.`,
     variables: ["first_name", "room_url"],
     isActive: true,
   },
@@ -421,8 +421,8 @@ export async function getUnifiedTemplateRegistry(): Promise<{
     metaStatus: {
       live: metaResult.live,
       count: metaResult.count,
-      wabaId: metaResult.wabaId,
-      error: metaResult.error,
+      ...(metaResult.wabaId !== undefined ? { wabaId: metaResult.wabaId } : {}),
+      ...(metaResult.error !== undefined ? { error: metaResult.error } : {}),
     },
   };
 }

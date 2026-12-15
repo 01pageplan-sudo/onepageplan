@@ -13,7 +13,7 @@ export function buildConfirmationEmail(
       : "https://onepageplan.in/room";
   const text = `Hello ${firstName},
 
-Your seat for The Money Reality Masterclass is saved. It runs this Saturday at 7:00 PM IST and takes ninety minutes.
+Your seat for The Money Reality Masterclass is saved. It runs this Thursday at 9:00 PM IST and takes ninety minutes.
 
 Two things to have next to you: a pen and paper, and last month's bank statement. You will be doing arithmetic on your own numbers, not watching mine.
 
@@ -23,7 +23,7 @@ ${roomUrl}
 
 Add it to your calendar: ${googleCalendarUrl}
 
-Session details: this Saturday, 7:00 PM to 8:30 PM IST, ninety minutes, online.
+Session details: this Thursday, 9:00 PM to 10:30 PM IST, ninety minutes, online.
 
 See you there.
 
@@ -53,7 +53,7 @@ To stop receiving these emails, reply with the word UNSUBSCRIBE and we will remo
               <td style="font-size:15px;line-height:1.6;padding-bottom:14px;">Hello ${firstName},</td>
             </tr>
             <tr>
-              <td style="font-size:15px;line-height:1.6;padding-bottom:14px;">Your seat for The Money Reality Masterclass is saved. It runs this Saturday at 7:00 PM IST and takes ninety minutes.</td>
+              <td style="font-size:15px;line-height:1.6;padding-bottom:14px;">Your seat for The Money Reality Masterclass is saved. It runs this Thursday at 9:00 PM IST and takes ninety minutes.</td>
             </tr>
             <tr>
               <td style="font-size:15px;line-height:1.6;padding-bottom:14px;">Two things to have next to you: a pen and paper, and last month's bank statement. You will be doing arithmetic on your own numbers, not watching mine.</td>
@@ -70,7 +70,7 @@ To stop receiving these emails, reply with the word UNSUBSCRIBE and we will remo
               <td align="center" style="font-size:14px;line-height:1.6;padding-bottom:22px;"><a href="${googleCalendarUrl}" style="color:#4A5A3A;font-weight:600;">Add it to your calendar</a></td>
             </tr>
             <tr>
-              <td style="font-size:12px;line-height:1.6;color:#6B6A63;padding-bottom:14px;">Session details: this Saturday, 7:00 PM to 8:30 PM IST, ninety minutes, online.</td>
+              <td style="font-size:12px;line-height:1.6;color:#6B6A63;padding-bottom:14px;">Session details: this Thursday, 9:00 PM to 10:30 PM IST, ninety minutes, online.</td>
             </tr>
             <tr>
               <td style="font-size:15px;line-height:1.6;padding-bottom:6px;">See you there.</td>

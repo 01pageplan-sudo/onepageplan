@@ -35,14 +35,14 @@ Use this guide to create and submit your WhatsApp message templates in **Meta Wh
 ```text
 Hello {{1}},
 
-Your seat for The Money Reality Masterclass is saved. It runs this Saturday at 7:00 PM IST.
+Your seat for The Money Reality Masterclass is saved. It runs this Thursday at 9:00 PM IST.
 
 Tap the "Join Session" button below to access the session room.
 
 In the meantime, feel free to connect with me on LinkedIn to read more about the framework:
 https://www.linkedin.com/in/milanaire-me/
 
-Before Saturday, please sit somewhere quiet with a notebook and pen.
+Before Thursday, please sit somewhere quiet with a notebook and pen.
 
 See you in the room,
 Milan Dodhia
@@ -59,7 +59,7 @@ Financial Educator, The One Page Plan
 ---
 
 ### 2. `webinar_reminder_2h` (2 Hours Before Masterclass)
-*Dispatched Saturday at 5:00 PM IST.*
+*Dispatched Thursday at 7:00 PM IST.*
 
 - **Template Name:** `webinar_reminder_2h`
 - **Category:** `UTILITY`
@@ -69,7 +69,7 @@ Financial Educator, The One Page Plan
 ```text
 Hello {{1}},
 
-We start The Money Reality Masterclass in exactly two hours (7:00 PM IST).
+We start The Money Reality Masterclass in exactly two hours (9:00 PM IST).
 
 Have your notepad and pen ready. Tap the button below to enter the room.
 
@@ -87,7 +87,7 @@ Milan Dodhia
 ---
 
 ### 3. `webinar_reminder_15m` (15 Minutes Before Masterclass)
-*Dispatched Saturday at 6:45 PM IST.*
+*Dispatched Thursday at 8:45 PM IST.*
 
 - **Template Name:** `webinar_reminder_15m`
 - **Category:** `UTILITY`
@@ -99,7 +99,7 @@ Hello {{1}},
 
 The Money Reality Masterclass begins in 15 minutes.
 
-Tap the button below to join the room. We start promptly at 7:00 PM IST.
+Tap the button below to join the room. We start promptly at 9:00 PM IST.
 
 See you inside,
 Milan Dodhia
@@ -115,7 +115,7 @@ Milan Dodhia
 ---
 
 ### 4. `webinar_live_now` (At Starting Bell)
-*Dispatched Saturday at 7:00 PM IST.*
+*Dispatched Thursday at 9:00 PM IST.*
 
 - **Template Name:** `webinar_live_now`
 - **Category:** `UTILITY`
@@ -143,7 +143,7 @@ Milan Dodhia
 ---
 
 ### 5. `webinar_followup` (Post-Session Tools & Next Steps)
-*Dispatched on Sunday morning to registrants who ATTENDED the masterclass.*
+*Dispatched on Friday morning to registrants who ATTENDED the masterclass.*
 
 - **Template Name:** `webinar_followup`
 - **Category:** `UTILITY`
@@ -206,7 +206,7 @@ Milan Dodhia
 ---
 
 ### 7. `webinar_missed` (Non-Attendee Follow-up / Missed Session)
-*Dispatched on Sunday morning to registrants who did NOT join the live room (verified via Webinar.gg webhook).*
+*Dispatched on Friday morning to registrants who did NOT join the live room (verified via Webinar.gg webhook).*
 
 - **Template Name:** `webinar_missed`
 - **Category:** `UTILITY`
@@ -216,20 +216,20 @@ Milan Dodhia
 ```text
 Hello {{1}},
 
-You registered for The Money Reality Masterclass and couldn't make it. That happens, and no guilt about a Saturday evening.
+You registered for The Money Reality Masterclass and couldn't make it. That happens, and no guilt about a Thursday evening.
 
-Good news: the session runs again this Saturday at 7:00 PM IST, and your seat carries over automatically. You do not need to register again.
+Good news: the session runs again this Thursday at 9:00 PM IST, and your seat carries over automatically. You do not need to register again.
 
-Tap the button below to bookmark the room for this Saturday
+Tap the button below to bookmark the room for this Thursday
 
 Find out your Wealth Wheel Balance: https://www.milanaire.me/wealth-wheel
 
-See you this Saturday,
+See you this Thursday,
 Milan Dodhia
 ```
 - **Button (Required):**
   - Type: **Visit website**
-  - Button text: `Bookmark Room` (or `Join Next Saturday`)
+  - Button text: `Bookmark Room` (or `Join Next Thursday`)
   - URL type: **Static**
   - Website URL: `https://onepageplan.in/room`
 - **Sample Values (Required by Meta):**
@@ -243,9 +243,9 @@ In `src/services/whatsapp/whatsapp-nurture.server.ts`, these template names map 
 | Message Key | Default Template Name | Overriding Environment Variable | Target Audience |
 | :--- | :--- | :--- | :--- |
 | `confirmation` | `webinar_confirmation` | `WHATSAPP_TEMPLATE_CONFIRMATION` | On landing page registration |
-| `reminder-2h` | `webinar_reminder_2h` | `WHATSAPP_TEMPLATE_REMINDER_2H` | Saturday 5:00 PM IST |
-| `reminder-15m` | `webinar_reminder_15m` | `WHATSAPP_TEMPLATE_REMINDER_15M` | Saturday 6:45 PM IST |
-| `live` | `webinar_live_now` | `WHATSAPP_TEMPLATE_LIVE` | Saturday 7:00 PM IST |
-| `followup` | `webinar_followup` | `WHATSAPP_TEMPLATE_FOLLOWUP` | Sunday morning (Attended webinar) |
-| `no-show` | `webinar_missed` | `WHATSAPP_TEMPLATE_NO_SHOW` | Sunday morning (Missed / Did not attend) |
+| `reminder-2h` | `webinar_reminder_2h` | `WHATSAPP_TEMPLATE_REMINDER_2H` | Thursday 7:00 PM IST |
+| `reminder-15m` | `webinar_reminder_15m` | `WHATSAPP_TEMPLATE_REMINDER_15M` | Thursday 8:45 PM IST |
+| `live` | `webinar_live_now` | `WHATSAPP_TEMPLATE_LIVE` | Thursday 9:00 PM IST |
+| `followup` | `webinar_followup` | `WHATSAPP_TEMPLATE_FOLLOWUP` | Friday morning (Attended webinar) |
+| `no-show` | `webinar_missed` | `WHATSAPP_TEMPLATE_NO_SHOW` | Friday morning (Missed / Did not attend) |
 | `purchase` | `course_purchase_confirmation` | `WHATSAPP_TEMPLATE_PURCHASE` | After buying The Calm Money System |

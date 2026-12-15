@@ -69,7 +69,7 @@ export function CheckoutView({ product, isUpgrade = false, pagePath }: CheckoutV
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [termsAccepted, setTermsAccepted] = useState(false);
-  const [whatsappConsent, setWhatsappConsent] = useState(true);
+  const [whatsappConsent, setWhatsappConsent] = useState(false);
 
   // Status & Feedback
   const [submitting, setSubmitting] = useState(false);
@@ -871,7 +871,7 @@ export function CheckoutView({ product, isUpgrade = false, pagePath }: CheckoutV
                 </Label>
               </div>
 
-              {/* WhatsApp Consent Checkbox (checked by default) */}
+              {/* WhatsApp Consent Checkbox (unchecked by default for affirmative consent) */}
               <div className="flex items-start gap-2.5">
                 <Checkbox
                   id="whatsappConsent"
@@ -886,6 +886,18 @@ export function CheckoutView({ product, isUpgrade = false, pagePath }: CheckoutV
                   Send me my access details and course reminders on WhatsApp.
                 </Label>
               </div>
+            </div>
+
+            <div className="rounded-lg border border-border bg-muted/35 p-3 text-[11px] leading-relaxed text-muted-foreground">
+              <strong className="text-foreground">Educational Programme Disclosure:</strong> The
+              Money Reality Masterclass and the Silver, Gold and Diamond programmes are educational
+              offerings through OnePagePlan.in. Participation does not constitute personalised
+              investment advice or establish an investment adviser-client relationship. These
+              educational services fall outside the purview of SEBI. Complaints relating to these
+              educational services cannot be raised with SEBI. Milan Dodhia is individually
+              registered with SEBI as a Part-time Investment Adviser (Registration No.
+              INA000023621), and his investment advisory practice is conducted independently
+              through Milanaire.me.
             </div>
 
             {/* Validation Notice */}

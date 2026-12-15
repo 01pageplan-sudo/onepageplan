@@ -30,7 +30,7 @@ export async function sendWhatsAppAutomation(
   occurrence = "once",
   customRoomUrl?: string,
 ): Promise<"sent" | "skipped" | "failed"> {
-  if (lead.whatsapp_consent === false || !lead.phone_e164) {
+  if (lead.whatsapp_consent !== true || !lead.phone_e164) {
     return "skipped";
   }
 

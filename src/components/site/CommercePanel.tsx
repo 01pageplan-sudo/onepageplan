@@ -143,41 +143,41 @@ export function CommercePanel({ password, data, onRefresh }: CommercePanelProps)
 
   // Editable settings state
   const [settingsForm, setSettingsForm] = useState(() => ({
-    legal_entity_name: data.settings?.legal_entity_name || "Manrrs Wellness LLP",
-    registered_address: data.settings?.registered_address || "India",
-    gstin: data.settings?.gstin || "",
-    sac_code: data.settings?.sac_code || "",
-    community_url: data.settings?.community_url || "",
-    gold_on_sale: Boolean(data.settings?.gold_on_sale),
-    diamond_on_sale: Boolean(data.settings?.diamond_on_sale),
-    mrc_base_price: data.settings?.mrc_base_price ?? 601,
-    silver_base_price: data.settings?.silver_base_price ?? 6001,
-    gold_base_price: data.settings?.gold_base_price ?? 24000,
-    gold_completer_price: data.settings?.gold_completer_price ?? 18001,
-    diamond_base_price: data.settings?.diamond_base_price ?? 60001,
-    diamond_renewal_price: data.settings?.diamond_renewal_price ?? 60001,
-    bonus_cohort_count: data.settings?.bonus_cohort_count ?? 2,
-    bonus_per_cohort_count: data.settings?.bonus_per_cohort_count ?? 10,
-    late_joiner_cohort_id: data.settings?.late_joiner_cohort_id || "",
+    legal_entity_name: data.settings?.["legal_entity_name"] || "Manrrs Wellness LLP",
+    registered_address: data.settings?.["registered_address"] || "India",
+    gstin: data.settings?.["gstin"] || "",
+    sac_code: data.settings?.["sac_code"] || "",
+    community_url: data.settings?.["community_url"] || "",
+    gold_on_sale: Boolean(data.settings?.["gold_on_sale"]),
+    diamond_on_sale: Boolean(data.settings?.["diamond_on_sale"]),
+    mrc_base_price: data.settings?.["mrc_base_price"] ?? 601,
+    silver_base_price: data.settings?.["silver_base_price"] ?? 6001,
+    gold_base_price: data.settings?.["gold_base_price"] ?? 24000,
+    gold_completer_price: data.settings?.["gold_completer_price"] ?? 18001,
+    diamond_base_price: data.settings?.["diamond_base_price"] ?? 60001,
+    diamond_renewal_price: data.settings?.["diamond_renewal_price"] ?? 60001,
+    bonus_cohort_count: data.settings?.["bonus_cohort_count"] ?? 2,
+    bonus_per_cohort_count: data.settings?.["bonus_per_cohort_count"] ?? 10,
+    late_joiner_cohort_id: data.settings?.["late_joiner_cohort_id"] || "",
     mrc_included_bullets:
-      data.settings?.mrc_included_bullets ||
+      data.settings?.["mrc_included_bullets"] ||
       "• Money Reality Check 12 recorded diagnostic sessions\n• 4 diagnostic calculator & audit sheets\n• 1 Thursday guest seat (valid for 60 days)\n• 60 days of community access",
     silver_included_bullets:
-      data.settings?.silver_included_bullets ||
+      data.settings?.["silver_included_bullets"] ||
       "• Full consolidated financial audit spreadsheet & training\n• Real return calculation model (accounting for 30% tax & inflation)\n• Nomination, MWP Act & insurance protection architecture checklist\n• The One Page Plan template your family can act on\n• Direct access to recorded video sessions with zero expiration",
     gold_included_bullets:
-      data.settings?.gold_included_bullets ||
-      "• Includes Silver: Lifetime access\n• Advanced wealth transmission & private office sessions\n• Quarterly portfolio architecture reviews\n• Priority cohort positioning",
+      data.settings?.["gold_included_bullets"] ||
+      "• Includes Silver: Lifetime access\n• Advanced household money management and continuity education sessions\n• Quarterly interactive educational review sessions\n• Priority cohort positioning",
     diamond_included_bullets:
-      data.settings?.diamond_included_bullets ||
-      "• Includes Silver and Gold: Lifetime access\n• 12 months of direct Diamond private office advisory\n• Bespoke estate, trust & tax optimization architecture\n• Direct 1-on-1 private advisory access",
-    policy_terms_markdown: data.settings?.policy_terms_markdown || "",
-    policy_privacy_markdown: data.settings?.policy_privacy_markdown || "",
-    policy_refund_markdown: data.settings?.policy_refund_markdown || "",
-    policy_shipping_markdown: data.settings?.policy_shipping_markdown || "",
-    policy_contact_markdown: data.settings?.policy_contact_markdown || "",
-    silver_milestones: Array.isArray(data.settings?.silver_milestones)
-      ? data.settings.silver_milestones
+      data.settings?.["diamond_included_bullets"] ||
+      "• Includes Silver and Gold: Lifetime access\n• Lifetime Diamond advanced educational programme access\n• Advanced estate, continuity and tax awareness learning modules",
+    policy_terms_markdown: data.settings?.["policy_terms_markdown"] || "",
+    policy_privacy_markdown: data.settings?.["policy_privacy_markdown"] || "",
+    policy_refund_markdown: data.settings?.["policy_refund_markdown"] || "",
+    policy_shipping_markdown: data.settings?.["policy_shipping_markdown"] || "",
+    policy_contact_markdown: data.settings?.["policy_contact_markdown"] || "",
+    silver_milestones: Array.isArray(data.settings?.["silver_milestones"])
+      ? data.settings["silver_milestones"]
       : [{ threshold: 100, price: 7001 }],
   }));
 
@@ -519,7 +519,7 @@ export function CommercePanel({ password, data, onRefresh }: CommercePanelProps)
           password,
           slug: templateSlug,
           htmlContent: templateHtml,
-          notes: templateNotes || undefined,
+          ...(templateNotes ? { notes: templateNotes } : {}),
         },
       });
       if (res.ok) {
@@ -573,7 +573,8 @@ export function CommercePanel({ password, data, onRefresh }: CommercePanelProps)
         showNotice(`Reconciliation complete. Flagged: ${flagged}, Confirmed clean: ${clean}.`, "success");
         onRefresh();
       } else {
-        showNotice(res.error || "Failed running reconciliation.", "error");
+        const errMsg = "error" in res ? res.error : undefined;
+        showNotice(errMsg || "Failed running reconciliation.", "error");
       }
     } catch (err: any) {
       showNotice(err?.message || "Error running reconciliation.", "error");

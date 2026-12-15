@@ -10,10 +10,14 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as AboutMilanRouteImport } from './routes/about-milan'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as ConfirmedRouteImport } from './routes/confirmed'
 import { Route as ContactRouteImport } from './routes/contact'
 import { Route as CourseRouteImport } from './routes/course'
+import { Route as DiyMoneyManagementRouteImport } from './routes/diy-money-management'
+import { Route as FinancialLiteracyRouteImport } from './routes/financial-literacy'
+import { Route as MoneyManagementBasicsRouteImport } from './routes/money-management-basics'
 import { Route as PrivacyRouteImport } from './routes/privacy'
 import { Route as RefundPolicyRouteImport } from './routes/refund-policy'
 import { Route as ResourcesRouteImport } from './routes/resources'
@@ -39,6 +43,13 @@ import { Route as CompleteMoneyRealityCheckRouteImport } from './routes/complete
 import { Route as CompleteSilverRouteImport } from './routes/complete.silver'
 import { Route as CompleteSilverUpgradeRouteImport } from './routes/complete.silver-upgrade'
 import { Route as CourseCompleteRouteImport } from './routes/course.complete'
+import { Route as MasterclassIndexRouteImport } from './routes/masterclass/index'
+import { Route as MasterclassFaqRouteImport } from './routes/masterclass/faq'
+import { Route as MasterclassRegisterRouteImport } from './routes/masterclass/register'
+import { Route as MasterclassSessionDetailsRouteImport } from './routes/masterclass/session-details'
+import { Route as MasterclassWhatYouLearnRouteImport } from './routes/masterclass/what-you-learn'
+import { Route as MasterclassWhoShouldAttendRouteImport } from './routes/masterclass/who-should-attend'
+import { Route as MasterclassWorksheetRouteImport } from './routes/masterclass/worksheet'
 import { Route as PaymentFailedRouteImport } from './routes/payment.failed'
 import { Route as PaymentPendingRouteImport } from './routes/payment.pending'
 import { Route as UpgradeGoldRouteImport } from './routes/upgrade.gold'
@@ -67,6 +78,11 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AboutMilanRoute = AboutMilanRouteImport.update({
+  id: '/about-milan',
+  path: '/about-milan',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminRoute = AdminRouteImport.update({
   id: '/admin',
   path: '/admin',
@@ -85,6 +101,21 @@ const ContactRoute = ContactRouteImport.update({
 const CourseRoute = CourseRouteImport.update({
   id: '/course',
   path: '/course',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DiyMoneyManagementRoute = DiyMoneyManagementRouteImport.update({
+  id: '/diy-money-management',
+  path: '/diy-money-management',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const FinancialLiteracyRoute = FinancialLiteracyRouteImport.update({
+  id: '/financial-literacy',
+  path: '/financial-literacy',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MoneyManagementBasicsRoute = MoneyManagementBasicsRouteImport.update({
+  id: '/money-management-basics',
+  path: '/money-management-basics',
   getParentRoute: () => rootRouteImport,
 } as any)
 const PrivacyRoute = PrivacyRouteImport.update({
@@ -220,6 +251,43 @@ const CourseCompleteRoute = CourseCompleteRouteImport.update({
   path: '/complete',
   getParentRoute: () => CourseRoute,
 } as any)
+const MasterclassIndexRoute = MasterclassIndexRouteImport.update({
+  id: '/masterclass/',
+  path: '/masterclass/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MasterclassFaqRoute = MasterclassFaqRouteImport.update({
+  id: '/masterclass/faq',
+  path: '/masterclass/faq',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MasterclassRegisterRoute = MasterclassRegisterRouteImport.update({
+  id: '/masterclass/register',
+  path: '/masterclass/register',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MasterclassSessionDetailsRoute =
+  MasterclassSessionDetailsRouteImport.update({
+    id: '/masterclass/session-details',
+    path: '/masterclass/session-details',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const MasterclassWhatYouLearnRoute = MasterclassWhatYouLearnRouteImport.update({
+  id: '/masterclass/what-you-learn',
+  path: '/masterclass/what-you-learn',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const MasterclassWhoShouldAttendRoute =
+  MasterclassWhoShouldAttendRouteImport.update({
+    id: '/masterclass/who-should-attend',
+    path: '/masterclass/who-should-attend',
+    getParentRoute: () => rootRouteImport,
+  } as any)
+const MasterclassWorksheetRoute = MasterclassWorksheetRouteImport.update({
+  id: '/masterclass/worksheet',
+  path: '/masterclass/worksheet',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PaymentFailedRoute = PaymentFailedRouteImport.update({
   id: '/payment/failed',
   path: '/payment/failed',
@@ -341,10 +409,14 @@ const ApiPublicHooksWhatsappWebhookRoute =
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/about-milan': typeof AboutMilanRoute
   '/admin': typeof AdminRoute
   '/confirmed': typeof ConfirmedRoute
   '/contact': typeof ContactRoute
   '/course': typeof CourseRouteWithChildren
+  '/diy-money-management': typeof DiyMoneyManagementRoute
+  '/financial-literacy': typeof FinancialLiteracyRoute
+  '/money-management-basics': typeof MoneyManagementBasicsRoute
   '/privacy': typeof PrivacyRoute
   '/refund-policy': typeof RefundPolicyRoute
   '/resources': typeof ResourcesRoute
@@ -369,11 +441,18 @@ export interface FileRoutesByFullPath {
   '/complete/silver': typeof CompleteSilverRoute
   '/complete/silver-upgrade': typeof CompleteSilverUpgradeRoute
   '/course/complete': typeof CourseCompleteRoute
+  '/masterclass/faq': typeof MasterclassFaqRoute
+  '/masterclass/register': typeof MasterclassRegisterRoute
+  '/masterclass/session-details': typeof MasterclassSessionDetailsRoute
+  '/masterclass/what-you-learn': typeof MasterclassWhatYouLearnRoute
+  '/masterclass/who-should-attend': typeof MasterclassWhoShouldAttendRoute
+  '/masterclass/worksheet': typeof MasterclassWorksheetRoute
   '/payment/failed': typeof PaymentFailedRoute
   '/payment/pending': typeof PaymentPendingRoute
   '/upgrade/gold': typeof UpgradeGoldRoute
   '/upgrade/silver': typeof UpgradeSilverRoute
   '/blog/': typeof BlogIndexRoute
+  '/masterclass/': typeof MasterclassIndexRoute
   '/api/commerce/create-order': typeof ApiCommerceCreateOrderRoute
   '/api/commerce/poll-order-status': typeof ApiCommercePollOrderStatusRoute
   '/api/commerce/reconcile': typeof ApiCommerceReconcileRoute
@@ -395,10 +474,14 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/about-milan': typeof AboutMilanRoute
   '/admin': typeof AdminRoute
   '/confirmed': typeof ConfirmedRoute
   '/contact': typeof ContactRoute
   '/course': typeof CourseRouteWithChildren
+  '/diy-money-management': typeof DiyMoneyManagementRoute
+  '/financial-literacy': typeof FinancialLiteracyRoute
+  '/money-management-basics': typeof MoneyManagementBasicsRoute
   '/privacy': typeof PrivacyRoute
   '/refund-policy': typeof RefundPolicyRoute
   '/resources': typeof ResourcesRoute
@@ -423,11 +506,18 @@ export interface FileRoutesByTo {
   '/complete/silver': typeof CompleteSilverRoute
   '/complete/silver-upgrade': typeof CompleteSilverUpgradeRoute
   '/course/complete': typeof CourseCompleteRoute
+  '/masterclass/faq': typeof MasterclassFaqRoute
+  '/masterclass/register': typeof MasterclassRegisterRoute
+  '/masterclass/session-details': typeof MasterclassSessionDetailsRoute
+  '/masterclass/what-you-learn': typeof MasterclassWhatYouLearnRoute
+  '/masterclass/who-should-attend': typeof MasterclassWhoShouldAttendRoute
+  '/masterclass/worksheet': typeof MasterclassWorksheetRoute
   '/payment/failed': typeof PaymentFailedRoute
   '/payment/pending': typeof PaymentPendingRoute
   '/upgrade/gold': typeof UpgradeGoldRoute
   '/upgrade/silver': typeof UpgradeSilverRoute
   '/blog': typeof BlogIndexRoute
+  '/masterclass': typeof MasterclassIndexRoute
   '/api/commerce/create-order': typeof ApiCommerceCreateOrderRoute
   '/api/commerce/poll-order-status': typeof ApiCommercePollOrderStatusRoute
   '/api/commerce/reconcile': typeof ApiCommerceReconcileRoute
@@ -450,10 +540,14 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/about-milan': typeof AboutMilanRoute
   '/admin': typeof AdminRoute
   '/confirmed': typeof ConfirmedRoute
   '/contact': typeof ContactRoute
   '/course': typeof CourseRouteWithChildren
+  '/diy-money-management': typeof DiyMoneyManagementRoute
+  '/financial-literacy': typeof FinancialLiteracyRoute
+  '/money-management-basics': typeof MoneyManagementBasicsRoute
   '/privacy': typeof PrivacyRoute
   '/refund-policy': typeof RefundPolicyRoute
   '/resources': typeof ResourcesRoute
@@ -478,11 +572,18 @@ export interface FileRoutesById {
   '/complete/silver': typeof CompleteSilverRoute
   '/complete/silver-upgrade': typeof CompleteSilverUpgradeRoute
   '/course/complete': typeof CourseCompleteRoute
+  '/masterclass/faq': typeof MasterclassFaqRoute
+  '/masterclass/register': typeof MasterclassRegisterRoute
+  '/masterclass/session-details': typeof MasterclassSessionDetailsRoute
+  '/masterclass/what-you-learn': typeof MasterclassWhatYouLearnRoute
+  '/masterclass/who-should-attend': typeof MasterclassWhoShouldAttendRoute
+  '/masterclass/worksheet': typeof MasterclassWorksheetRoute
   '/payment/failed': typeof PaymentFailedRoute
   '/payment/pending': typeof PaymentPendingRoute
   '/upgrade/gold': typeof UpgradeGoldRoute
   '/upgrade/silver': typeof UpgradeSilverRoute
   '/blog/': typeof BlogIndexRoute
+  '/masterclass/': typeof MasterclassIndexRoute
   '/api/commerce/create-order': typeof ApiCommerceCreateOrderRoute
   '/api/commerce/poll-order-status': typeof ApiCommercePollOrderStatusRoute
   '/api/commerce/reconcile': typeof ApiCommerceReconcileRoute
@@ -506,10 +607,14 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/about-milan'
     | '/admin'
     | '/confirmed'
     | '/contact'
     | '/course'
+    | '/diy-money-management'
+    | '/financial-literacy'
+    | '/money-management-basics'
     | '/privacy'
     | '/refund-policy'
     | '/resources'
@@ -534,11 +639,18 @@ export interface FileRouteTypes {
     | '/complete/silver'
     | '/complete/silver-upgrade'
     | '/course/complete'
+    | '/masterclass/faq'
+    | '/masterclass/register'
+    | '/masterclass/session-details'
+    | '/masterclass/what-you-learn'
+    | '/masterclass/who-should-attend'
+    | '/masterclass/worksheet'
     | '/payment/failed'
     | '/payment/pending'
     | '/upgrade/gold'
     | '/upgrade/silver'
     | '/blog/'
+    | '/masterclass/'
     | '/api/commerce/create-order'
     | '/api/commerce/poll-order-status'
     | '/api/commerce/reconcile'
@@ -560,10 +672,14 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/about-milan'
     | '/admin'
     | '/confirmed'
     | '/contact'
     | '/course'
+    | '/diy-money-management'
+    | '/financial-literacy'
+    | '/money-management-basics'
     | '/privacy'
     | '/refund-policy'
     | '/resources'
@@ -588,11 +704,18 @@ export interface FileRouteTypes {
     | '/complete/silver'
     | '/complete/silver-upgrade'
     | '/course/complete'
+    | '/masterclass/faq'
+    | '/masterclass/register'
+    | '/masterclass/session-details'
+    | '/masterclass/what-you-learn'
+    | '/masterclass/who-should-attend'
+    | '/masterclass/worksheet'
     | '/payment/failed'
     | '/payment/pending'
     | '/upgrade/gold'
     | '/upgrade/silver'
     | '/blog'
+    | '/masterclass'
     | '/api/commerce/create-order'
     | '/api/commerce/poll-order-status'
     | '/api/commerce/reconcile'
@@ -614,10 +737,14 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/about-milan'
     | '/admin'
     | '/confirmed'
     | '/contact'
     | '/course'
+    | '/diy-money-management'
+    | '/financial-literacy'
+    | '/money-management-basics'
     | '/privacy'
     | '/refund-policy'
     | '/resources'
@@ -642,11 +769,18 @@ export interface FileRouteTypes {
     | '/complete/silver'
     | '/complete/silver-upgrade'
     | '/course/complete'
+    | '/masterclass/faq'
+    | '/masterclass/register'
+    | '/masterclass/session-details'
+    | '/masterclass/what-you-learn'
+    | '/masterclass/who-should-attend'
+    | '/masterclass/worksheet'
     | '/payment/failed'
     | '/payment/pending'
     | '/upgrade/gold'
     | '/upgrade/silver'
     | '/blog/'
+    | '/masterclass/'
     | '/api/commerce/create-order'
     | '/api/commerce/poll-order-status'
     | '/api/commerce/reconcile'
@@ -669,10 +803,14 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  AboutMilanRoute: typeof AboutMilanRoute
   AdminRoute: typeof AdminRoute
   ConfirmedRoute: typeof ConfirmedRoute
   ContactRoute: typeof ContactRoute
   CourseRoute: typeof CourseRouteWithChildren
+  DiyMoneyManagementRoute: typeof DiyMoneyManagementRoute
+  FinancialLiteracyRoute: typeof FinancialLiteracyRoute
+  MoneyManagementBasicsRoute: typeof MoneyManagementBasicsRoute
   PrivacyRoute: typeof PrivacyRoute
   RefundPolicyRoute: typeof RefundPolicyRoute
   ResourcesRoute: typeof ResourcesRoute
@@ -696,11 +834,18 @@ export interface RootRouteChildren {
   CompleteMoneyRealityCheckRoute: typeof CompleteMoneyRealityCheckRoute
   CompleteSilverRoute: typeof CompleteSilverRoute
   CompleteSilverUpgradeRoute: typeof CompleteSilverUpgradeRoute
+  MasterclassFaqRoute: typeof MasterclassFaqRoute
+  MasterclassRegisterRoute: typeof MasterclassRegisterRoute
+  MasterclassSessionDetailsRoute: typeof MasterclassSessionDetailsRoute
+  MasterclassWhatYouLearnRoute: typeof MasterclassWhatYouLearnRoute
+  MasterclassWhoShouldAttendRoute: typeof MasterclassWhoShouldAttendRoute
+  MasterclassWorksheetRoute: typeof MasterclassWorksheetRoute
   PaymentFailedRoute: typeof PaymentFailedRoute
   PaymentPendingRoute: typeof PaymentPendingRoute
   UpgradeGoldRoute: typeof UpgradeGoldRoute
   UpgradeSilverRoute: typeof UpgradeSilverRoute
   BlogIndexRoute: typeof BlogIndexRoute
+  MasterclassIndexRoute: typeof MasterclassIndexRoute
   ApiCommerceCreateOrderRoute: typeof ApiCommerceCreateOrderRoute
   ApiCommercePollOrderStatusRoute: typeof ApiCommercePollOrderStatusRoute
   ApiCommerceReconcileRoute: typeof ApiCommerceReconcileRoute
@@ -730,6 +875,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/about-milan': {
+      id: '/about-milan'
+      path: '/about-milan'
+      fullPath: '/about-milan'
+      preLoaderRoute: typeof AboutMilanRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin': {
       id: '/admin'
       path: '/admin'
@@ -756,6 +908,27 @@ declare module '@tanstack/react-router' {
       path: '/course'
       fullPath: '/course'
       preLoaderRoute: typeof CourseRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/diy-money-management': {
+      id: '/diy-money-management'
+      path: '/diy-money-management'
+      fullPath: '/diy-money-management'
+      preLoaderRoute: typeof DiyMoneyManagementRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/financial-literacy': {
+      id: '/financial-literacy'
+      path: '/financial-literacy'
+      fullPath: '/financial-literacy'
+      preLoaderRoute: typeof FinancialLiteracyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/money-management-basics': {
+      id: '/money-management-basics'
+      path: '/money-management-basics'
+      fullPath: '/money-management-basics'
+      preLoaderRoute: typeof MoneyManagementBasicsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/privacy': {
@@ -933,6 +1106,55 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CourseCompleteRouteImport
       parentRoute: typeof CourseRoute
     }
+    '/masterclass/': {
+      id: '/masterclass/'
+      path: '/masterclass'
+      fullPath: '/masterclass/'
+      preLoaderRoute: typeof MasterclassIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/masterclass/faq': {
+      id: '/masterclass/faq'
+      path: '/masterclass/faq'
+      fullPath: '/masterclass/faq'
+      preLoaderRoute: typeof MasterclassFaqRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/masterclass/register': {
+      id: '/masterclass/register'
+      path: '/masterclass/register'
+      fullPath: '/masterclass/register'
+      preLoaderRoute: typeof MasterclassRegisterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/masterclass/session-details': {
+      id: '/masterclass/session-details'
+      path: '/masterclass/session-details'
+      fullPath: '/masterclass/session-details'
+      preLoaderRoute: typeof MasterclassSessionDetailsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/masterclass/what-you-learn': {
+      id: '/masterclass/what-you-learn'
+      path: '/masterclass/what-you-learn'
+      fullPath: '/masterclass/what-you-learn'
+      preLoaderRoute: typeof MasterclassWhatYouLearnRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/masterclass/who-should-attend': {
+      id: '/masterclass/who-should-attend'
+      path: '/masterclass/who-should-attend'
+      fullPath: '/masterclass/who-should-attend'
+      preLoaderRoute: typeof MasterclassWhoShouldAttendRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/masterclass/worksheet': {
+      id: '/masterclass/worksheet'
+      path: '/masterclass/worksheet'
+      fullPath: '/masterclass/worksheet'
+      preLoaderRoute: typeof MasterclassWorksheetRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/payment/failed': {
       id: '/payment/failed'
       path: '/payment/failed'
@@ -1103,10 +1325,14 @@ const CourseRouteWithChildren =
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  AboutMilanRoute: AboutMilanRoute,
   AdminRoute: AdminRoute,
   ConfirmedRoute: ConfirmedRoute,
   ContactRoute: ContactRoute,
   CourseRoute: CourseRouteWithChildren,
+  DiyMoneyManagementRoute: DiyMoneyManagementRoute,
+  FinancialLiteracyRoute: FinancialLiteracyRoute,
+  MoneyManagementBasicsRoute: MoneyManagementBasicsRoute,
   PrivacyRoute: PrivacyRoute,
   RefundPolicyRoute: RefundPolicyRoute,
   ResourcesRoute: ResourcesRoute,
@@ -1132,11 +1358,18 @@ const rootRouteChildren: RootRouteChildren = {
   CompleteMoneyRealityCheckRoute: CompleteMoneyRealityCheckRoute,
   CompleteSilverRoute: CompleteSilverRoute,
   CompleteSilverUpgradeRoute: CompleteSilverUpgradeRoute,
+  MasterclassFaqRoute: MasterclassFaqRoute,
+  MasterclassRegisterRoute: MasterclassRegisterRoute,
+  MasterclassSessionDetailsRoute: MasterclassSessionDetailsRoute,
+  MasterclassWhatYouLearnRoute: MasterclassWhatYouLearnRoute,
+  MasterclassWhoShouldAttendRoute: MasterclassWhoShouldAttendRoute,
+  MasterclassWorksheetRoute: MasterclassWorksheetRoute,
   PaymentFailedRoute: PaymentFailedRoute,
   PaymentPendingRoute: PaymentPendingRoute,
   UpgradeGoldRoute: UpgradeGoldRoute,
   UpgradeSilverRoute: UpgradeSilverRoute,
   BlogIndexRoute: BlogIndexRoute,
+  MasterclassIndexRoute: MasterclassIndexRoute,
   ApiCommerceCreateOrderRoute: ApiCommerceCreateOrderRoute,
   ApiCommercePollOrderStatusRoute: ApiCommercePollOrderStatusRoute,
   ApiCommerceReconcileRoute: ApiCommerceReconcileRoute,
@@ -1159,13 +1392,3 @@ const rootRouteChildren: RootRouteChildren = {
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
   ._addFileTypes<FileRouteTypes>()
-
-import type { getRouter } from './router.tsx'
-import type { startInstance } from './start.ts'
-declare module '@tanstack/react-start' {
-  interface Register {
-    ssr: true
-    router: Awaited<ReturnType<typeof getRouter>>
-    config: Awaited<ReturnType<typeof startInstance.getOptions>>
-  }
-}

@@ -7,8 +7,8 @@ import { supabase } from "@/integrations/supabase/client";
 
 interface CourseRewardFormProps {
   email: string;
-  defaultName?: string;
-  isAlreadySubmitted?: boolean;
+  defaultName?: string | undefined;
+  isAlreadySubmitted?: boolean | undefined;
 }
 
 export function CourseRewardForm({

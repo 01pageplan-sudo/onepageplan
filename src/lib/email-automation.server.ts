@@ -83,13 +83,13 @@ export async function loadOverrides(
 }
 
 
-/** 19:00 IST on the given yyyy-mm-dd, as a UTC instant. */
+/** 21:00 IST on the given yyyy-mm-dd, as a UTC instant. */
 export function sessionStart(sessionDate?: string | null): Date | null {
   if (!sessionDate) return null;
   const parts = sessionDate.split("-").map((value) => Number(value));
   const [y, m, d] = parts;
   if (!y || !m || !d) return null;
-  return new Date(Date.UTC(y, m - 1, d, 13, 30, 0, 0));
+  return new Date(Date.UTC(y, m - 1, d, 15, 30, 0, 0));
 }
 
 type LeadRow = {
@@ -108,7 +108,9 @@ type LeadRow = {
 // Companion WhatsApp dispatch should NOT piggyback on email templates with different offsets
 // (e.g. reminder_24h was triggering reminder-2h 24h early on Friday night, and reminder_1h was triggering reminder-15m 45m early).
 // All WhatsApp lifecycle reminders are handled on their dedicated schedule via dispatchDueWebinarWhatsAppReminders().
-const EMAIL_TO_WHATSAPP_KEY: Record<string, string> = {};
+const EMAIL_TO_WHATSAPP_KEY: Record<string, string> = {
+  reminder_15m: "reminder-15m",
+};
 
 type QueueRow = {
   registration_id: string;
@@ -145,12 +147,13 @@ export function plannedRows(lead: LeadRow, nurtureEnabled: boolean): QueueRow[] 
   if (start && !isNewsletterSubscriber) {
     push("reminder_24h", new Date(start.getTime() - 24 * HOUR));
     push("reminder_1h", new Date(start.getTime() - HOUR));
+    push("reminder_15m", new Date(start.getTime() - 15 * 60 * 1000));
     push("live_now", start);
     push("late_entry", new Date(start.getTime() + 20 * 60 * 1000));
 
-    // Sunday 09:00 IST is fourteen hours after a 19:00 IST start.
+    // Friday 09:00 IST is twelve hours after a 21:00 IST start.
     // Only queue post_session or missed_session once the session has started so attendance is known
-    const morningAfter = new Date(start.getTime() + 14 * HOUR);
+    const morningAfter = new Date(start.getTime() + 12 * HOUR);
     const nowMs = Date.now();
     if (nowMs >= start.getTime()) {
       const attended = lead.status === "attended" || lead.status === "dropped_off";
@@ -188,14 +191,14 @@ export async function scheduleSequence(db: PublicServerClient, override?: string
   const settings = await loadSettings(db, password);
   const from = new Date(Date.now() - 45 * 24 * HOUR).toISOString();
 
-  const { data, error } = await db.rpc("admin_leads", { p_password: password, p_from: from });
+  const { data, error } = await db.rpc("admin_leads", { p_password: password });
   if (error) throw error;
 
   const leads = (data ?? []) as unknown as LeadRow[];
 
   // Clean up any previously-queued webinar emails for newsletter / Option 2 subscribers
   try {
-    await db.rpc("admin_purge_subscriber_queued_emails", { p_password: password });
+    await db.rpc("admin_purge_subscriber_queued_emails" as never, { p_password: password } as never);
   } catch {
     try {
       const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -245,66 +248,98 @@ export async function scheduleSequence(db: PublicServerClient, override?: string
 export async function dispatchDueWebinarWhatsAppReminders(
   db: PublicServerClient,
   override?: string | undefined,
-): Promise<{ sent: number; failed: number; skipped: number }> {
-  if (process.env["WHATSAPP_ENABLED"] === "false") {
-    return { sent: 0, failed: 0, skipped: 0 };
+  options?: { forceTemplate?: "reminder-15m" | "live" | "reminder-2h" | string },
+): Promise<{ sent: number; failed: number; skipped: number; total: number }> {
+  if (
+    process.env["WHATSAPP_ENABLED"] === "false" ||
+    process.env["WHATSAPP_REMINDERS_ENABLED"] === "false"
+  ) {
+    return { sent: 0, failed: 0, skipped: 0, total: 0 };
+  }
+
+  try {
+    const { data: cfgRow } = await db
+      .from("app_config" as never)
+      .select("value")
+      .eq("key" as never, "whatsapp_reminders_enabled")
+      .maybeSingle();
+
+    if (cfgRow && (cfgRow as any).value === "false") {
+      return { sent: 0, failed: 0, skipped: 0, total: 0 };
+    }
+  } catch {
+    /* fallback to env */
   }
 
   let sent = 0;
   let failed = 0;
   let skipped = 0;
+  let total = 0;
 
   try {
     const password = adminPassword(override);
     const settings = await loadSettings(db, password);
-    const from = new Date(Date.now() - 7 * 24 * HOUR).toISOString();
-    const { data, error } = await db.rpc("admin_leads", { p_password: password, p_from: from });
-    if (error || !data) return { sent: 0, failed: 0, skipped: 0 };
+    const { data, error } = await db.rpc("admin_leads", { p_password: password });
+    if (error || !data) return { sent: 0, failed: 0, skipped: 0, total: 0 };
 
     const { sendWhatsAppAutomation } = await import("@/services/whatsapp/whatsapp-nurture.server");
+    const { getActiveOrRecentSessionDateISO } = await import("./session");
     const leads = (data ?? []) as unknown as LeadRow[];
+    total = leads.length;
     const nowMs = Date.now();
+
+    const activeSessionDate = getActiveOrRecentSessionDateISO(new Date(nowMs));
 
     for (const lead of leads) {
       if (
-        lead.whatsapp_consent === false ||
+        lead.whatsapp_consent !== true ||
         !lead.phone_e164 ||
-        !lead.session_date ||
         lead.status === "subscribed" ||
+        lead.status === "purchased" ||
+        (lead.tags ?? []).map((t) => t.toLowerCase()).includes("purchased") ||
         Boolean(lead.profile_type && lead.profile_type.toLowerCase().includes("newsletter"))
       ) {
         continue;
       }
-      const start = sessionStart(lead.session_date);
+
+      // If lead registered for a future date, honor that future date.
+      // Otherwise (today's session, past session, or unspecified), target today's active session.
+      const isFutureLead = Boolean(lead.session_date && lead.session_date > activeSessionDate);
+      const targetSessionDate = isFutureLead ? lead.session_date! : activeSessionDate;
+      const start = sessionStart(targetSessionDate);
       if (!start) continue;
 
       const startMs = start.getTime();
-      const morningAfterMs = startMs + 14 * HOUR;
-      const links = resolveLinks(settings, lead.session_date, lead.email);
+      const morningAfterMs = startMs + 12 * HOUR;
+      const links = resolveLinks(settings, targetSessionDate, lead.email);
       const roomUrl = links.joining_link || ROOM_URL;
-      const occurrence = lead.session_date;
+      const occurrence = targetSessionDate;
 
       const dueKeys: Array<{ key: string; url: string }> = [];
 
-      // 1. 2-Hour Reminder (strict window around 5:00 PM IST: 4:55 PM to 5:20 PM IST)
-      if (nowMs >= startMs - 2 * HOUR - 5 * 60 * 1000 && nowMs <= startMs - 2 * HOUR + 20 * 60 * 1000) {
-        dueKeys.push({ key: "reminder-2h", url: roomUrl });
-      }
-      // 2. 15-Minute Reminder (strict window around 6:45 PM IST: 6:44 PM to 6:58 PM IST)
-      if (nowMs >= startMs - 16 * 60 * 1000 && nowMs < startMs - 2 * 60 * 1000) {
-        dueKeys.push({ key: "reminder-15m", url: roomUrl });
-      }
-      // 3. Live Now Alert (strict window around 7:00 PM IST: 6:58 PM to 7:12 PM IST — never late)
-      if (nowMs >= startMs - 2 * 60 * 1000 && nowMs <= startMs + 12 * 60 * 1000) {
-        dueKeys.push({ key: "live", url: roomUrl });
-      }
-      // 4. Missed Session Follow-up (Sunday 9:00 AM to 9:30 AM IST for non-attendees)
-      const attended = lead.status === "attended" || lead.status === "dropped_off";
-      if (!attended && nowMs >= morningAfterMs && nowMs <= morningAfterMs + 30 * 60 * 1000) {
-        dueKeys.push({
-          key: "no-show",
-          url: `https://onepageplan.in/checkout/money-reality-check?email=${encodeURIComponent(lead.email)}`,
-        });
+      if (options?.forceTemplate) {
+        dueKeys.push({ key: options.forceTemplate, url: roomUrl });
+      } else {
+        // 1. 2-Hour Reminder (window around 7:00 PM IST: 6:50 PM to 7:25 PM IST)
+        if (nowMs >= startMs - 2 * HOUR - 10 * 60 * 1000 && nowMs <= startMs - 2 * HOUR + 25 * 60 * 1000) {
+          dueKeys.push({ key: "reminder-2h", url: roomUrl });
+        }
+        // 2. 15-Minute Reminder (window around 8:45 PM IST: 8:35 PM to 8:58 PM IST)
+        if (nowMs >= startMs - 25 * 60 * 1000 && nowMs < startMs - 2 * 60 * 1000) {
+          dueKeys.push({ key: "reminder-15m", url: roomUrl });
+        }
+        // 3. Live Now Alert (window around 9:00 PM IST: 8:58 PM to 9:15 PM IST)
+        if (nowMs >= startMs - 2 * 60 * 1000 && nowMs <= startMs + 15 * 60 * 1000) {
+          dueKeys.push({ key: "live", url: roomUrl });
+        }
+        // 4. Missed Session Follow-up (Friday 9:00 AM to 9:30 AM IST for non-attendees)
+        const attended = lead.status === "attended" || lead.status === "dropped_off";
+        if (!attended && nowMs >= morningAfterMs && nowMs <= morningAfterMs + 30 * 60 * 1000) {
+          dueKeys.push({
+            key: "no-show",
+            url: `https://onepageplan.in/checkout/money-reality-check?email=${encodeURIComponent(lead.email)}`,
+          });
+        }
       }
 
       for (const item of dueKeys) {
@@ -315,7 +350,7 @@ export async function dispatchDueWebinarWhatsAppReminders(
             phone_e164: lead.phone_e164,
             full_name: lead.full_name,
             status: lead.status,
-            whatsapp_consent: lead.whatsapp_consent ?? true,
+            whatsapp_consent: lead.whatsapp_consent === true,
           },
           item.key,
           occurrence,
@@ -330,7 +365,7 @@ export async function dispatchDueWebinarWhatsAppReminders(
     console.warn("[WhatsApp Reminders] dispatchDueWebinarWhatsAppReminders warning:", err);
   }
 
-  return { sent, failed, skipped };
+  return { sent, failed, skipped, total };
 }
 
 async function sendEmailUsingProvider(args: {
@@ -398,7 +433,7 @@ export async function sendDueEmails(
   if (due.length > 0) {
     try {
       const from = new Date(Date.now() - 45 * 24 * HOUR).toISOString();
-      const { data: leadsData } = await db.rpc("admin_leads", { p_password: password, p_from: from });
+      const { data: leadsData } = await db.rpc("admin_leads", { p_password: password });
       for (const l of ((leadsData ?? []) as unknown as LeadRow[])) {
         if (l.email) leadByEmail.set(l.email.trim().toLowerCase(), l);
       }
@@ -464,14 +499,17 @@ export async function sendDueEmails(
     // Companion WhatsApp dispatch for webinar lifecycle/reminder templates
     const waKey = EMAIL_TO_WHATSAPP_KEY[row.template];
     const matchedLead = leadByEmail.get(row.email.trim().toLowerCase());
+    const waRemindersDisabled =
+      process.env["WHATSAPP_ENABLED"] === "false" ||
+      process.env["WHATSAPP_REMINDERS_ENABLED"] === "false";
     if (
       waKey &&
+      !waRemindersDisabled &&
       matchedLead &&
-      matchedLead.whatsapp_consent !== false &&
+      matchedLead.whatsapp_consent === true &&
       matchedLead.phone_e164 &&
       matchedLead.status !== "subscribed" &&
-      !matchedLead.profile_type?.toLowerCase().includes("newsletter") &&
-      process.env["WHATSAPP_ENABLED"] !== "false"
+      !matchedLead.profile_type?.toLowerCase().includes("newsletter")
     ) {
       const sDate = row.session_date || matchedLead.session_date;
       const start = sessionStart(sDate);
@@ -480,13 +518,13 @@ export async function sendDueEmails(
       if (start) {
         const startMs = start.getTime();
         if (waKey === "reminder-2h") {
-          // Never send a 2-hour countdown reminder less than 45 minutes before or after 7:00 PM start
+          // Never send a 2-hour countdown reminder less than 45 minutes before or after 9:00 PM start
           withinWindow = nowMs <= startMs - 45 * 60 * 1000;
         } else if (waKey === "reminder-15m") {
-          // Never send a 15-minute countdown reminder after the 7:00 PM webinar has already started
+          // Never send a 15-minute countdown reminder after the 9:00 PM webinar has already started
           withinWindow = nowMs < startMs;
         } else if (waKey === "live") {
-          // Only send 'live now' within 15 minutes of the 7:00 PM start — never late into or after the session
+          // Only send 'live now' within 15 minutes of the 9:00 PM start, never late into or after the session
           withinWindow = nowMs >= startMs - 5 * 60 * 1000 && nowMs <= startMs + 15 * 60 * 1000;
         }
       }
@@ -505,7 +543,7 @@ export async function sendDueEmails(
               phone_e164: matchedLead.phone_e164,
               full_name: matchedLead.full_name || row.full_name,
               status: matchedLead.status,
-              whatsapp_consent: matchedLead.whatsapp_consent ?? true,
+              whatsapp_consent: matchedLead.whatsapp_consent === true,
             },
             waKey,
             sDate || "once",
@@ -521,12 +559,56 @@ export async function sendDueEmails(
   return { claimed: due.length, sent, failed };
 }
 
-export async function runDispatch(limit = 25, password?: string | undefined) {
+export async function runDispatch(
+  limit = 25,
+  password?: string | undefined,
+  options?: { forceTemplate?: "reminder-15m" | "live" | "reminder-2h" | string },
+) {
   const db = createPublicServerClient();
   const queued = await scheduleSequence(db, password);
   const result = await sendDueEmails(db, limit, password);
-  const whatsapp = await dispatchDueWebinarWhatsAppReminders(db, password);
+  const whatsapp = await dispatchDueWebinarWhatsAppReminders(db, password, options);
   return { queued, ...result, whatsapp };
+}
+
+export async function sendEmailViaResend(args: {
+  to: string;
+  subject: string;
+  html: string;
+  text?: string | undefined;
+}): Promise<{ sent: boolean; id?: string | null; error?: string }> {
+  const apiKey = (process.env["RESEND_API_KEY"] || "").trim();
+  if (!apiKey) {
+    return { sent: false, error: "RESEND_API_KEY is not configured." };
+  }
+  const fromEmail = process.env["RESEND_FROM_EMAIL"] || process.env["FROM_EMAIL"] || "connect@onepageplan.in";
+  const fromName = process.env["RESEND_FROM_NAME"] || process.env["FROM_NAME"] || "Milan Dodhia";
+  try {
+    const response = await fetch("https://api.resend.com/emails", {
+      method: "POST",
+      headers: {
+        authorization: `Bearer ${apiKey}`,
+        "content-type": "application/json",
+      },
+      body: JSON.stringify({
+        from: `${fromName} <${fromEmail}>`,
+        to: [args.to],
+        subject: args.subject,
+        html: args.html,
+        ...(args.text ? { text: args.text } : {}),
+      }),
+    });
+    const payload = (await response.json().catch(() => null)) as { id?: string; message?: string } | null;
+    if (!response.ok) {
+      return {
+        sent: false,
+        error: payload?.message || `Resend responded ${response.status}`,
+      };
+    }
+    return { sent: true, id: payload?.id ?? null };
+  } catch (err) {
+    return { sent: false, error: err instanceof Error ? err.message : String(err) };
+  }
 }
 
 export function istLabel(value: string | Date) {

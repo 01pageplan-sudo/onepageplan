@@ -71,7 +71,7 @@ export type JoinTokenResult =
   | { ok: false; reason: "not_registered" | "token_failed" | "rate_limited" };
 
 export const getJoinToken = createServerFn({ method: "POST" })
-  .inputValidator((data: { email: string }) => data)
+  .validator((data: { email: string }) => data)
   .handler(async ({ data }): Promise<JoinTokenResult> => {
     try {
       if (isRoomRateLimited(safeRequestIP())) {

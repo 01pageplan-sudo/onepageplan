@@ -36,7 +36,7 @@ export function getSessionCalendar(
   _webinarUrl: string,
   target: Date = getNextSessionIST(),
 ): SessionCalendar {
-  // getNextSessionIST() already returns the UTC instant of 19:00 IST.
+  // getNextSessionIST() already returns the UTC instant of 21:00 IST.
   const start = target;
   const end = new Date(start.getTime() + 90 * 60 * 1000);
   const startUtc = compactUtc(start);

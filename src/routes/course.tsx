@@ -1188,7 +1188,7 @@ function CoursePortalPage() {
                       Gold Completer Upgrade Path
                     </p>
                     <p className="text-sm font-semibold text-foreground">
-                      Ready for Advanced Wealth Transmission & Private Office?
+                      Ready for Advanced Financial Education & Guided Implementation?
                     </p>
                     <p className="text-xs text-muted-foreground">
                       Silver completers who submit on time qualify for the special upgrade price of ₹18,001.
@@ -1733,7 +1733,7 @@ function CoursePortalPage() {
                     email={emailInput.trim()}
                     name={buyerName.trim()}
                     phone={buyerPhone.trim()}
-                    discountCode={appliedDiscount ? appliedDiscount.code : undefined}
+                    {...(appliedDiscount ? { discountCode: appliedDiscount.code } : {})}
                     onSuccess={() => {
                       setShowPurchaseView(false);
                     }}

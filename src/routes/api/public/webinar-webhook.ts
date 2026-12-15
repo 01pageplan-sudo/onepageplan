@@ -116,7 +116,7 @@ export async function handleWebinarWebhookRequest(request: Request): Promise<Res
           .limit(1)
           .maybeSingle();
         if ((anyReg as any)?.full_name) {
-          record = anyReg as { full_name?: string };
+          record = anyReg as unknown as { full_name?: string };
         }
       }
       if (!record?.full_name) {

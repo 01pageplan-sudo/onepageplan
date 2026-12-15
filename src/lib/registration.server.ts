@@ -2,22 +2,33 @@ import { getNextSessionIST, sessionDateISO, formatSessionDayMonth } from "./sess
 import { DISCLAIMER_TEXT, buildConfirmationEmail } from "./email-template.server";
 import { getSessionCalendar, ROOM_URL } from "./calendar";
 
+import type { AttributionTouch } from "./attribution";
+
 export type RegistrationInput = {
   full_name: string;
   email: string;
   phone10: string;
   whatsapp_consent: boolean;
+  whatsapp_consent_source?: string | undefined;
+  whatsapp_consent_version?: string | undefined;
   voice_consent: boolean;
-  profile_type: string;
-  pain_point: string;
+  profile_type?: string | undefined;
+  pain_point?: string | undefined;
   company?: string | undefined;
   utm_source?: string | undefined;
   utm_medium?: string | undefined;
   utm_campaign?: string | undefined;
   utm_content?: string | undefined;
   utm_term?: string | undefined;
+  gclid?: string | undefined;
+  gbraid?: string | undefined;
+  wbraid?: string | undefined;
   referrer?: string | undefined;
+  referring_domain?: string | undefined;
   landing_path?: string | undefined;
+  registration_source?: string | undefined;
+  first_touch?: AttributionTouch | undefined;
+  last_touch?: AttributionTouch | undefined;
 };
 
 const rateBuckets = new Map<string, number[]>();
@@ -53,13 +64,13 @@ export function validate(input: RegistrationInput): string | null {
   if (!isValidEmail(input.email)) {
     return "Please enter a valid, active email address.";
   }
-  if (input.whatsapp_consent || (input.phone10 && input.phone10.trim().length > 0)) {
-    if (!isValidIndianMobile(input.phone10)) {
-      return "Please enter a valid 10-digit Indian mobile number (e.g. 98200XXXXX).";
-    }
+  const hasPhoneInput = Boolean(input.phone10 && input.phone10.trim().length > 0);
+  if (input.whatsapp_consent && !hasPhoneInput) {
+    return "Please enter your 10-digit Indian mobile number for WhatsApp reminders, or select Email only.";
   }
-  if (!input.profile_type) return "Please tell us what describes you.";
-  if (!input.pain_point) return "Please tell us your situation.";
+  if (hasPhoneInput && !isValidIndianMobile(input.phone10)) {
+    return "Please enter a valid 10-digit Indian mobile number (e.g. 9820012345).";
+  }
   return null;
 }
 
@@ -68,24 +79,34 @@ export function buildRow(input: RegistrationInput) {
   const target = getNextSessionIST();
   const cleanPhone = cleanIndianMobile(input.phone10);
   const hasPhone = isValidIndianMobile(cleanPhone);
+  const explicitConsent = input.whatsapp_consent === true && hasPhone;
   return {
     full_name: input.full_name.trim(),
     email: input.email.trim().toLowerCase(),
     phone_e164: hasPhone ? `+91${cleanPhone}` : "",
-    whatsapp_consent: input.whatsapp_consent === true,
-    consent_at: input.whatsapp_consent === true ? now : null,
+    whatsapp_consent: explicitConsent,
+    consent_at: explicitConsent ? now : null,
+    whatsapp_consent_source: explicitConsent ? (input.whatsapp_consent_source ?? null) : null,
+    whatsapp_consent_version: explicitConsent ? (input.whatsapp_consent_version ?? null) : null,
     voice_consent: input.voice_consent === true,
     voice_consent_at: input.voice_consent === true ? now : null,
-    profile_type: input.profile_type,
-    pain_point: input.pain_point,
+    profile_type: input.profile_type?.trim() || null,
+    pain_point: input.pain_point?.trim() || null,
     session_date: sessionDateISO(target),
     utm_source: input.utm_source ?? null,
     utm_medium: input.utm_medium ?? null,
     utm_campaign: input.utm_campaign ?? null,
     utm_content: input.utm_content ?? null,
     utm_term: input.utm_term ?? null,
-    referrer: input.referrer ?? null,
+    referrer: input.referrer ?? input.referring_domain ?? null,
     landing_path: input.landing_path ?? null,
+    gclid: input.gclid ?? null,
+    gbraid: input.gbraid ?? null,
+    wbraid: input.wbraid ?? null,
+    referring_domain: input.referring_domain ?? null,
+    registration_source: input.registration_source ?? null,
+    first_touch_json: input.first_touch ?? null,
+    last_touch_json: input.last_touch ?? null,
   };
 }
 
@@ -139,7 +160,7 @@ export async function findExistingRegistration(
         .limit(1);
 
       if (matchedRows && Array.isArray(matchedRows) && matchedRows.length > 0) {
-        return matchedRows[0] as { full_name?: string; phone_e164?: string; id?: string };
+        return matchedRows[0] as unknown as { full_name?: string; phone_e164?: string; id?: string };
       }
     }
 
@@ -160,7 +181,64 @@ export async function upsertRegistration(
   });
   if (error) throw error;
   if (!data) return null;
-  return { id: data as unknown as string };
+  const id = data as unknown as string;
+
+  // Backward-compatible enrichment: ensures extended attribution fields are saved
+  // when the new columns exist, without ever failing registration if migration is pending.
+  try {
+    const hasExtended =
+      Boolean(row.gclid) ||
+      Boolean(row.gbraid) ||
+      Boolean(row.wbraid) ||
+      Boolean(row.referring_domain) ||
+      Boolean(row.registration_source) ||
+      Boolean(row.first_touch_json) ||
+      Boolean(row.last_touch_json) ||
+      Boolean(row.whatsapp_consent && (row.whatsapp_consent_source || row.whatsapp_consent_version));
+    if (hasExtended) {
+      const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+      const { data: current } = await supabaseAdmin
+        .from("registrations" as never)
+        .select("gclid, gbraid, wbraid, referring_domain, registration_source, first_touch_json" as never)
+        .eq("id" as never, id as never)
+        .maybeSingle();
+      const cur = (current ?? {}) as Record<string, unknown>;
+      const patch: Record<string, unknown> = {};
+      if (!cur["gclid"] && row.gclid) patch["gclid"] = row.gclid;
+      if (!cur["gbraid"] && row.gbraid) patch["gbraid"] = row.gbraid;
+      if (!cur["wbraid"] && row.wbraid) patch["wbraid"] = row.wbraid;
+      if (!cur["referring_domain"] && row.referring_domain)
+        patch["referring_domain"] = row.referring_domain;
+      if (
+        row.registration_source &&
+        (!cur["registration_source"] || cur["registration_source"] === "direct")
+      ) {
+        patch["registration_source"] = row.registration_source;
+      }
+      if (!cur["first_touch_json"] && row.first_touch_json)
+        patch["first_touch_json"] = row.first_touch_json;
+      if (row.last_touch_json) patch["last_touch_json"] = row.last_touch_json;
+      if (row.whatsapp_consent && row.consent_at) {
+        patch["consent_at"] = row.consent_at;
+      }
+      if (row.whatsapp_consent && row.whatsapp_consent_source) {
+        patch["whatsapp_consent_source"] = row.whatsapp_consent_source;
+      }
+      if (row.whatsapp_consent && row.whatsapp_consent_version) {
+        patch["whatsapp_consent_version"] = row.whatsapp_consent_version;
+      }
+      if (Object.keys(patch).length > 0) {
+        await supabaseAdmin
+          .from("registrations" as never)
+          .update(patch as never)
+          .eq("id" as never, id as never);
+      }
+    }
+  } catch {
+    /* ignore cleanly if extended migration columns are not applied yet */
+  }
+
+  return { id };
 }
 
 /** Sends S2-01: 'I said no. Here is what I am saying instead.' to Option 2 subscribers. */
@@ -327,7 +405,7 @@ export async function sendConfirmationEmail(
     const fromEmail = process.env["FROM_EMAIL"] || "connect@onepageplan.in";
     const fromName = process.env["FROM_NAME"] || "Milan Dodhia";
     const from = `${fromName} <${fromEmail}>`;
-    const subject = "Your seat is saved for this Saturday";
+    const subject = "Your seat is saved for this Thursday";
 
     const zeptoKey = process.env["ZEPTOMAIL_API_KEY"] || process.env["ZEPTOMAIL_SEND_MAIL_TOKEN"];
     const resendKey = process.env["RESEND_API_KEY"];

@@ -14,7 +14,7 @@ import {
   BreadcrumbPage,
   BreadcrumbSeparator,
 } from "@/components/ui/breadcrumb";
-import milanHeadshot from "@/assets/milan-headshot-transparent.png";
+import { MilanPortrait } from "@/components/site/BrandImage";
 import { track, trackOutboundCredibilityClick } from "@/lib/analytics";
 
 export interface BlogArticleViewProps {
@@ -127,10 +127,10 @@ export function BlogArticleView({
               <div className="mt-12 rounded-xl border border-border bg-card p-6 shadow-xs">
                 <div className="flex items-center gap-3.5">
                   <div className="h-12 w-12 shrink-0 overflow-hidden rounded-full border border-border bg-muted">
-                    <img
-                      src={milanHeadshot}
+                    <MilanPortrait
                       alt="Milan Dodhia"
-                      className="h-full w-full object-cover"
+                      sizes="48px"
+                      className="h-full w-full object-cover object-top"
                     />
                   </div>
                   <div>

@@ -14,7 +14,7 @@ import {
   DialogFooter,
 } from "@/components/ui/dialog";
 import { BackToHome, Wordmark } from "@/components/site/Header";
-import { RefreshCw, Loader2, LogOut } from "lucide-react";
+import { RefreshCw, Loader2, LogOut, Send } from "lucide-react";
 import {
   adminDashboard,
   adminDeleteLead,
@@ -22,6 +22,7 @@ import {
   adminDeliverabilityCheck,
   adminGetCommerceDashboard,
   adminRunDispatch,
+  adminSend15mReminderToAllLeads,
   adminSaveSettings,
   adminSendEmails,
   adminSetTag,
@@ -116,6 +117,19 @@ function toCsv(rows: AdminLead[]) {
     "pain_point",
     "unanswered_question",
     "status",
+    "channel_type",
+    "registration_source",
+    "utm_source",
+    "utm_medium",
+    "utm_campaign",
+    "utm_content",
+    "utm_term",
+    "landing_path",
+    "referring_domain",
+    "learning_interest",
+    "attendance_status",
+    "attendance_duration_minutes",
+    "whatsapp_consent_version",
     "tags",
     "emails_sent",
     "emails_opened",
@@ -133,6 +147,19 @@ function toCsv(rows: AdminLead[]) {
       row.pain_point,
       row.question || "",
       row.status,
+      row.channel_type || "direct",
+      row.registration_source || "",
+      row.utm_source || "",
+      row.utm_medium || "",
+      row.utm_campaign || "",
+      row.utm_content || "",
+      row.utm_term || "",
+      row.landing_path || "",
+      row.referring_domain || "",
+      row.learning_interest || "",
+      row.attendance_status || "",
+      row.attendance_duration_seconds ? Math.round(row.attendance_duration_seconds / 60) : "",
+      row.whatsapp_consent_version || "",
       (row.tags ?? []).join("|"),
       row.emails_sent,
       row.emails_opened,
@@ -165,6 +192,9 @@ function AdminPage() {
   const [range, setRange] = useState<RangeKey>("30");
   const [search, setSearch] = useState("");
   const [tagFilter, setTagFilter] = useState<string | null>(null);
+  const [channelFilter, setChannelFilter] = useState<"all" | "paid" | "organic" | "direct">("all");
+  const [sourceFilter, setSourceFilter] = useState<string>("all");
+  const [campaignFilter, setCampaignFilter] = useState<string>("all");
   const [expanded, setExpanded] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
@@ -337,17 +367,92 @@ function AdminPage() {
     }
   }, []);
 
+  const sourceOptions = useMemo(() => {
+    const set = new Set<string>();
+    for (const lead of leads) {
+      set.add(lead.registration_source || lead.utm_source || "direct");
+    }
+    return Array.from(set).sort();
+  }, [leads]);
+
+  const campaignOptions = useMemo(() => {
+    const set = new Set<string>();
+    for (const lead of leads) {
+      if (lead.utm_campaign) set.add(lead.utm_campaign);
+    }
+    return Array.from(set).sort();
+  }, [leads]);
+
   const filtered = useMemo(() => {
     const term = search.trim().toLowerCase();
     return leads.filter((lead) => {
       if (tagFilter && !(lead.tags ?? []).includes(tagFilter)) return false;
+      if (channelFilter !== "all" && (lead.channel_type || "direct") !== channelFilter) return false;
+      const src = lead.registration_source || lead.utm_source || "direct";
+      if (sourceFilter !== "all" && src !== sourceFilter) return false;
+      if (campaignFilter !== "all" && (lead.utm_campaign || "") !== campaignFilter) return false;
       if (!term) return true;
-      return [lead.full_name, lead.email, lead.phone_e164]
+      return [
+        lead.full_name,
+        lead.email,
+        lead.phone_e164,
+        lead.utm_source || "",
+        lead.utm_campaign || "",
+        lead.landing_path || "",
+        lead.learning_interest || "",
+      ]
         .join(" ")
         .toLowerCase()
         .includes(term);
     });
-  }, [leads, search, tagFilter]);
+  }, [leads, search, tagFilter, channelFilter, sourceFilter, campaignFilter]);
+
+  const attributionSummary = useMemo(() => {
+    const buckets = new Map<
+      string,
+      {
+        source: string;
+        campaign: string;
+        channel: string;
+        uniqueEmails: Set<string>;
+        attended: number;
+        totalDurationSec: number;
+        durationSamples: number;
+      }
+    >();
+    for (const lead of filtered) {
+      const source = lead.registration_source || lead.utm_source || "direct";
+      const campaign = lead.utm_campaign || "(none)";
+      const key = `${source}__${campaign}`;
+      const cur = buckets.get(key) ?? {
+        source,
+        campaign,
+        channel: lead.channel_type || "direct",
+        uniqueEmails: new Set<string>(),
+        attended: 0,
+        totalDurationSec: 0,
+        durationSamples: 0,
+      };
+      cur.uniqueEmails.add((lead.email || lead.id).toLowerCase());
+      if (lead.attendance_status === "attended") cur.attended += 1;
+      if (lead.attendance_duration_seconds && lead.attendance_duration_seconds > 0) {
+        cur.totalDurationSec += lead.attendance_duration_seconds;
+        cur.durationSamples += 1;
+      }
+      buckets.set(key, cur);
+    }
+    return Array.from(buckets.values())
+      .map((b) => ({
+        source: b.source,
+        campaign: b.campaign,
+        channel: b.channel,
+        uniqueCount: b.uniqueEmails.size,
+        attended: b.attended,
+        avgMinutes:
+          b.durationSamples > 0 ? Math.round(b.totalDurationSec / b.durationSamples / 60) : null,
+      }))
+      .sort((a, b) => b.uniqueCount - a.uniqueCount);
+  }, [filtered]);
 
   const sendsByLead = useMemo(() => {
     const map = new Map<string, AdminSend[]>();
@@ -540,6 +645,28 @@ function AdminPage() {
     }
   }
 
+  async function send15mReminderToAll() {
+    setLoading(true);
+    setNotice("");
+    setError("");
+    try {
+      const result = await adminSend15mReminderToAllLeads({ data: { password } });
+      if (!result.ok) {
+        setError(result.error ?? "Could not dispatch 15-minute reminders.");
+        return;
+      }
+      const wa = result.whatsapp;
+      setNotice(
+        `15-Minute WhatsApp Reminder: ${wa.sent} sent, ${wa.skipped} skipped (already sent/suppressed), ${wa.failed} failed. Total leads evaluated: ${wa.total}`,
+      );
+      await load();
+    } catch {
+      setError("Failed to dispatch 15-minute reminders.");
+    } finally {
+      setLoading(false);
+    }
+  }
+
   async function saveSettings(next: AdminSettings) {
     setSettings(next);
     const result = await adminSaveSettings({ data: { password, settings: next } });
@@ -722,6 +849,85 @@ function AdminPage() {
               </Button>
             </div>
 
+            {/* Channel, Source & Campaign Filters */}
+            <div className="flex flex-wrap items-center gap-2 rounded-lg border border-border bg-card p-3 text-xs">
+              <span className="font-semibold text-muted-foreground">Attribution:</span>
+              {(["all", "paid", "organic", "direct"] as const).map((ch) => (
+                <button
+                  key={ch}
+                  onClick={() => setChannelFilter(ch)}
+                  className={`rounded-full border px-2.5 py-1 capitalize ${
+                    channelFilter === ch
+                      ? "border-primary bg-primary text-primary-foreground"
+                      : "border-border bg-background text-muted-foreground"
+                  }`}
+                >
+                  {ch}
+                </button>
+              ))}
+              <select
+                value={sourceFilter}
+                onChange={(e) => setSourceFilter(e.target.value)}
+                aria-label="Filter by source"
+                className="h-8 rounded-md border border-border bg-background px-2 text-xs"
+              >
+                <option value="all">All sources</option>
+                {sourceOptions.map((src) => (
+                  <option key={src} value={src}>
+                    {src}
+                  </option>
+                ))}
+              </select>
+              <select
+                value={campaignFilter}
+                onChange={(e) => setCampaignFilter(e.target.value)}
+                aria-label="Filter by campaign"
+                className="h-8 rounded-md border border-border bg-background px-2 text-xs"
+              >
+                <option value="all">All campaigns</option>
+                {campaignOptions.map((camp) => (
+                  <option key={camp} value={camp}>
+                    {camp}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {/* Unique Registrations by Source & Campaign Summary */}
+            {attributionSummary.length > 0 ? (
+              <div className="overflow-x-auto rounded-lg border border-border bg-card">
+                <div className="border-b border-border px-3 py-2 text-xs font-semibold text-foreground">
+                  Attribution Summary (Unique Registrations by Source &amp; Campaign)
+                </div>
+                <table className="w-full text-left text-xs">
+                  <thead className="border-b border-border text-muted-foreground">
+                    <tr>
+                      <th className="p-2.5">Source</th>
+                      <th className="p-2.5">Campaign</th>
+                      <th className="p-2.5">Channel</th>
+                      <th className="p-2.5 text-right">Unique Regs</th>
+                      <th className="p-2.5 text-right">Attended</th>
+                      <th className="p-2.5 text-right">Avg Mins</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {attributionSummary.slice(0, 12).map((row) => (
+                      <tr key={`${row.source}-${row.campaign}`} className="border-b border-border/50">
+                        <td className="p-2.5 font-medium">{row.source}</td>
+                        <td className="p-2.5 text-muted-foreground">{row.campaign}</td>
+                        <td className="p-2.5 capitalize">{row.channel}</td>
+                        <td className="tabular p-2.5 text-right font-semibold">{row.uniqueCount}</td>
+                        <td className="tabular p-2.5 text-right">{row.attended}</td>
+                        <td className="tabular p-2.5 text-right">
+                          {row.avgMinutes !== null ? `${row.avgMinutes}m` : "-"}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : null}
+
             <div className="flex flex-wrap items-end gap-2 rounded-lg border border-border bg-card p-3">
               <div>
                 <Label className="text-xs">Send to everyone shown ({filtered.length})</Label>
@@ -745,6 +951,16 @@ function AdminPage() {
               >
                 Send now
               </Button>
+              <Button
+                size="sm"
+                variant="outline"
+                className="border-emerald-500/40 text-emerald-600 hover:bg-emerald-50 hover:text-emerald-700"
+                disabled={loading}
+                onClick={() => void send15mReminderToAll()}
+              >
+                <Send className="mr-1.5 h-3.5 w-3.5" />
+                Send 15m WhatsApp Reminder to All Leads
+              </Button>
             </div>
 
             <div className="overflow-x-auto rounded-lg border border-border bg-card">
@@ -754,9 +970,9 @@ function AdminPage() {
                     <th className="p-3">Name</th>
                     <th className="p-3">Email</th>
                     <th className="p-3">Phone</th>
-                    <th className="p-3">Source</th>
+                    <th className="p-3">Source / Campaign</th>
                     <th className="p-3">Registered</th>
-                    <th className="p-3">Session</th>
+                    <th className="p-3">Session / Attendance</th>
                     <th className="p-3">Emails</th>
                     <th className="p-3">Tags</th>
                     <th className="p-3">Actions</th>
@@ -779,6 +995,11 @@ function AdminPage() {
                                 👤 {lead.profile_type}
                               </div>
                             ) : null}
+                            {lead.learning_interest ? (
+                              <div className="mt-1 rounded bg-primary/10 px-1.5 py-0.5 text-[10px] font-medium text-primary">
+                                Interest: {lead.learning_interest}
+                              </div>
+                            ) : null}
                             {lead.question ? (
                               <div
                                 className="mt-1 inline-flex items-center gap-1 rounded bg-[var(--brass)]/15 px-1.5 py-0.5 text-[10px] font-semibold text-[var(--brass)]"
@@ -790,12 +1011,45 @@ function AdminPage() {
                           </td>
                           <td className="p-3">{lead.email}</td>
                           <td className="p-3">{lead.phone_e164 || "-"}</td>
-                          <td className="p-3">{lead.utm_source || "direct"}</td>
+                          <td className="p-3">
+                            <span
+                              className={`inline-block rounded-full px-2 py-0.5 text-[10px] font-semibold capitalize ${
+                                lead.channel_type === "paid"
+                                  ? "bg-amber-100 text-amber-800"
+                                  : lead.channel_type === "organic"
+                                    ? "bg-emerald-100 text-emerald-800"
+                                    : "bg-muted text-muted-foreground"
+                              }`}
+                            >
+                              {lead.channel_type || "direct"}
+                            </span>
+                            <div className="mt-1 font-medium">
+                              {lead.registration_source || lead.utm_source || "direct"}
+                            </div>
+                            {lead.utm_campaign ? (
+                              <div className="text-[10px] text-muted-foreground">
+                                {lead.utm_campaign}
+                              </div>
+                            ) : null}
+                            {lead.landing_path ? (
+                              <div
+                                className="max-w-[160px] truncate text-[10px] text-muted-foreground"
+                                title={lead.landing_path}
+                              >
+                                {lead.landing_path}
+                              </div>
+                            ) : null}
+                          </td>
                           <td className="p-3">{fmt(lead.created_at)}</td>
                           <td className="p-3">
                             {lead.session_date ?? "-"}
                             <br />
-                            <span className="text-muted-foreground">{lead.status}</span>
+                            <span className="text-muted-foreground">
+                              {lead.attendance_status || lead.status}
+                              {lead.attendance_duration_seconds
+                                ? ` · ${Math.round(lead.attendance_duration_seconds / 60)}m`
+                                : ""}
+                            </span>
                           </td>
                           <td className="p-3">
                             {lead.emails_sent} sent
@@ -1155,6 +1409,15 @@ function AdminPage() {
                     </Button>
                     <Button size="sm" variant="outline" disabled={loading} onClick={() => void runQueue()}>
                       Run the queue now
+                    </Button>
+                    <Button
+                      size="sm"
+                      className="bg-emerald-600 hover:bg-emerald-700 text-white"
+                      disabled={loading}
+                      onClick={() => void send15mReminderToAll()}
+                    >
+                      <Send className="mr-1.5 h-3.5 w-3.5" />
+                      Send 15m WhatsApp Reminder to All Leads
                     </Button>
                   </div>
                 </div>

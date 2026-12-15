@@ -428,6 +428,23 @@ export async function processPendingMessages(limit = 25): Promise<{
   const testEmail = settings?.test_recipient_email || "dodhia.milan@gmail.com";
   const testPhone = settings?.test_recipient_phone || "+919820000000";
 
+  let waRemindersActive =
+    process.env["WHATSAPP_REMINDERS_ENABLED"] !== "false" &&
+    process.env["WHATSAPP_ENABLED"] !== "false";
+
+  try {
+    const { data: waCfg } = await db
+      .from("app_config" as never)
+      .select("value")
+      .eq("key" as never, "whatsapp_reminders_enabled")
+      .maybeSingle();
+    if (waCfg && (waCfg as any).value !== undefined) {
+      waRemindersActive = (waCfg as any).value === "true";
+    }
+  } catch {
+    /* fallback */
+  }
+
   // Query due pending messages
   const { data: messages, error } = await db
     .from("scheduled_messages" as never)
@@ -531,6 +548,23 @@ export async function processPendingMessages(limit = 25): Promise<{
         await db.from("scheduled_messages" as never).update({
           status: "skipped",
           skip_reason: "no_phone_number",
+        } as never).eq("id" as never, msg.id);
+        skipped++;
+        continue;
+      }
+
+      // Check if WhatsApp reminders are disabled
+      const isReminder =
+        msg.category === "marketing" ||
+        msg.template_key.toLowerCase().includes("reminder") ||
+        msg.template_key.toLowerCase().includes("live_now") ||
+        msg.template_key.toLowerCase().includes("missed");
+
+      if (isReminder && !waRemindersActive) {
+        console.log(`[WhatsApp Reminders] WhatsApp reminder ${msg.template_key} skipped because reminders are disabled.`);
+        await db.from("scheduled_messages" as never).update({
+          status: "skipped",
+          skip_reason: "whatsapp_reminders_disabled",
         } as never).eq("id" as never, msg.id);
         skipped++;
         continue;

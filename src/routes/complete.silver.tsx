@@ -3,8 +3,8 @@ import { getRenderedCompletionPage } from "@/lib/commerce/completion.server";
 import { CompletionView } from "@/components/commerce/CompletionView";
 
 type SearchParams = {
-  order_id?: string;
-  token?: string;
+  order_id?: string | undefined;
+  token?: string | undefined;
 };
 
 export const Route = createFileRoute("/complete/silver")({

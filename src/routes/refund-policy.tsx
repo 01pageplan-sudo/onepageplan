@@ -69,7 +69,7 @@ function RefundPolicyPage() {
             </div>
           ) : (
             <div className="mt-8 space-y-8 text-sm leading-relaxed text-muted-foreground">
-              <Block heading="Paid Courses — 14-Day Refund Policy">
+              <Block heading="Paid Courses: 14-Day Refund Policy">
                 <p>
                   OnePagePlan offers a 14-day refund policy on eligible first-time course purchases
                   made without using a coupon.

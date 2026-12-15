@@ -215,11 +215,11 @@ export function getDefaultTemplateForSlug(slug: string): string {
       return baseLayout(
         "Diamond Membership Confirmed",
         `<h1>Welcome to Diamond Elite, {{first_name}}</h1>
-<p>Your enrollment in <strong>{{product_name}}</strong> is confirmed. Includes 12 months Diamond Access plus lifetime Silver and Gold access.</p>
+<p>Your enrollment in <strong>{{product_name}}</strong> is confirmed. Includes lifetime Diamond, Gold and Silver access.</p>
 
 <div class="info-list">
   <div class="info-row"><span class="info-label">Amount Paid:</span><span class="info-value">{{amount_paid}}</span></div>
-  <div class="info-row"><span class="info-label">Diamond Valid Until:</span><span class="info-value">{{access_end_date}}</span></div>
+  <div class="info-row"><span class="info-label">Access Term:</span><span class="info-value">Lifetime Access</span></div>
   {{#if new_silver}}
   <div class="info-row"><span class="info-label">Silver Cohort:</span><span class="info-value">{{cohort_name}} (starts {{cohort_start_date}})</span></div>
   {{/if}}

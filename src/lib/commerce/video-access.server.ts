@@ -97,9 +97,9 @@ export async function getMemberEntitledTiers(
 
   return {
     canViewMrc: Boolean(hasMrc),
-    canViewSilver,
-    canViewGold,
-    canViewDiamond,
+    canViewSilver: hasSilver,
+    canViewGold: hasGold,
+    canViewDiamond: hasDiamond,
   };
 }
 

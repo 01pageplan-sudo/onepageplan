@@ -1,18 +1,27 @@
 import { createFileRoute, useRouterState } from "@tanstack/react-router";
-
+import { Calendar, CheckCircle2 } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { AskQuestion } from "@/components/site/AskQuestion";
 import { Footer } from "@/components/site/Footer";
-import { VideoEmbed } from "@/components/site/VideoEmbed";
 import { Wordmark } from "@/components/site/Header";
-import { track } from "@/lib/analytics";
+import { VideoEmbed } from "@/components/site/VideoEmbed";
+import { LEARNING_INTEREST_QUESTION } from "@/data/masterclass";
+import {
+  CHATGPT_ADS_ENABLED,
+  META_ADS_ENABLED,
+  fireGoogleAdsConversionOnce,
+  track,
+  trackEvent,
+} from "@/lib/analytics";
 import { getSessionCalendar } from "@/lib/calendar";
+import { submitLearningInterest } from "@/lib/registration.functions";
+import { formatSessionDayMonth, sessionDateISO } from "@/lib/session";
 
-const TITLE = "Your seat is saved | The Money Reality Masterclass";
+const TITLE = "You're Registered | The Money Reality Masterclass | OnePagePlan";
 const DESCRIPTION =
-  "Your seat for the free live Money Reality Masterclass is saved. One short step left: confirm on the session platform so you can join on Saturday.";
+  "You're registered for The Money Reality Masterclass. Add the session to your calendar and prepare your questions for the live session.";
 
 export const Route = createFileRoute("/confirmed")({
   head: () => ({
@@ -25,77 +34,186 @@ export const Route = createFileRoute("/confirmed")({
       { name: "twitter:card", content: "summary_large_image" },
       { name: "robots", content: "noindex" },
     ],
-    scripts: [
-      {
-        type: "text/javascript",
-        children: `function gtag_report_conversion(url) {
-  var callback = function () {
-    if (typeof(url) != 'undefined') {
-      window.location = url;
-    }
-  };
-  gtag('event', 'conversion', {
-      'send_to': 'AW-18508823802/wH2bCP6fsZodEPr52PlE',
-      'value': 1.0,
-      'currency': 'INR',
-      'event_callback': callback
-  });
-  return false;
-}`,
-      },
-    ],
   }),
   component: ConfirmedPage,
 });
 
-/** Fire the conversion events exactly once per registration. */
-function useTrackRegistrationOnce(registrationId: string | undefined) {
+/**
+ * Fires conversion events EXACTLY ONCE for a freshly completed backend registration.
+ * Direct visits to /confirmed, duplicate submissions, and page refreshes NEVER fire.
+ */
+function useTrackNewRegistrationOnce(freshRegistrationId: string | undefined) {
   useEffect(() => {
-    if (!registrationId) return; // direct visit: page renders, no conversion events
-    const key = `fired_${registrationId}`;
-    try {
-      if (window.sessionStorage.getItem(key) === "1") return;
-      window.sessionStorage.setItem(key, "1");
-    } catch {
-      /* storage blocked, still fire once for this page view */
-    }
-    track("CompleteRegistration", { content_name: "money_reality_masterclass" });
-    track("Lead");
+    if (!freshRegistrationId) return;
 
-    // Google Ads Submit lead form conversion
+    try {
+      const storedFresh = window.sessionStorage.getItem("opp_fresh_registration_id");
+      if (storedFresh === freshRegistrationId) {
+        window.sessionStorage.removeItem("opp_fresh_registration_id");
+      }
+    } catch {
+      /* ignore */
+    }
+
+    // Primary Google Ads conversion (passes registrationId as transaction_id)
+    const fired = fireGoogleAdsConversionOnce(freshRegistrationId);
+    if (!fired) return;
+
     try {
       const win = window as unknown as {
         gtag_report_conversion?: (url?: string) => boolean;
-        gtag?: (...args: unknown[]) => void;
       };
-      if (typeof win.gtag_report_conversion === "function") {
-        win.gtag_report_conversion();
-      } else if (typeof win.gtag === "function") {
-        win.gtag("event", "conversion", {
-          send_to: "AW-18508823802/wH2bCP6fsZodEPr52PlE",
-          value: 1.0,
-          currency: "INR",
+      win.gtag_report_conversion = (url?: string) => {
+        fireGoogleAdsConversionOnce(freshRegistrationId, () => {
+          if (typeof url !== "undefined") window.location.href = url;
         });
-      }
+        return false;
+      };
     } catch {
-      /* gtag error tolerated */
+      /* ignore */
     }
 
-    // ChatGPT / OpenAI Ads Browser Pixel
+    // Meta Ads conversion fires ONLY when explicitly enabled
+    if (META_ADS_ENABLED) {
+      track("CompleteRegistration", { content_name: "money_reality_masterclass" });
+      track("Lead");
+    }
+
+    // ChatGPT Ads browser pixel fires ONLY when explicitly enabled
+    if (CHATGPT_ADS_ENABLED) {
+      try {
+        const win = window as unknown as { oaiq?: (...args: unknown[]) => void };
+        if (typeof win.oaiq === "function") {
+          win.oaiq(
+            "measure",
+            "registration_completed",
+            { type: "customer_action" },
+            { event_id: freshRegistrationId },
+          );
+        }
+      } catch {
+        /* pixel error tolerated */
+      }
+    }
+  }, [freshRegistrationId]);
+}
+
+function OptionalLearningInterestCard({ registrationId }: { registrationId: string | undefined }) {
+  const [selected, setSelected] = useState("");
+  const [status, setStatus] = useState<"idle" | "saving" | "saved" | "skipped">("idle");
+
+  useEffect(() => {
     try {
-      const win = window as unknown as { oaiq?: (...args: unknown[]) => void };
-      if (typeof win.oaiq === "function") {
-        win.oaiq(
-          "measure",
-          "registration_completed",
-          { type: "customer_action" },
-          { event_id: registrationId },
-        );
+      if (window.sessionStorage.getItem("opp_learning_interest_done") === "1") {
+        setStatus("saved");
       }
     } catch {
-      /* pixel error tolerated */
+      /* ignore */
     }
-  }, [registrationId]);
+  }, []);
+
+  async function saveChoice() {
+    if (!selected || status === "saving") return;
+    setStatus("saving");
+    try {
+      // Stored strictly internally against the registration; NEVER sent to any ad platform.
+      await submitLearningInterest({
+        data: {
+          interest: selected,
+          registration_id: registrationId ?? null,
+        },
+      });
+      try {
+        window.sessionStorage.setItem("opp_learning_interest_done", "1");
+      } catch {
+        /* ignore */
+      }
+      setStatus("saved");
+    } catch {
+      setStatus("saved");
+    }
+  }
+
+  function handleSkip() {
+    try {
+      window.sessionStorage.setItem("opp_learning_interest_done", "1");
+    } catch {
+      /* ignore */
+    }
+    setStatus("skipped");
+  }
+
+  if (status === "skipped") return null;
+
+  return (
+    <section
+      aria-label="Optional pre-session learning preference"
+      className="rounded-xl border border-border bg-card p-6 shadow-xs"
+    >
+      <p className="label-caps text-[11px] text-[var(--brass)]">Optional Quick Question</p>
+      <h2 className="mt-2 font-display text-lg font-bold text-foreground sm:text-xl">
+        {LEARNING_INTEREST_QUESTION.question}
+      </h2>
+      <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">
+        {LEARNING_INTEREST_QUESTION.helper}
+      </p>
+
+      {status === "saved" ? (
+        <div className="mt-4 flex items-center gap-2 rounded-lg border border-primary/30 bg-primary/5 p-3.5 text-sm font-medium text-primary">
+          <CheckCircle2 size={18} className="shrink-0" />
+          <span>{LEARNING_INTEREST_QUESTION.savedMessage}</span>
+        </div>
+      ) : (
+        <form
+          className="mt-4 space-y-4"
+          onSubmit={(e) => {
+            e.preventDefault();
+            void saveChoice();
+          }}
+        >
+          <fieldset className="grid gap-2.5 sm:grid-cols-2">
+            <legend className="sr-only">{LEARNING_INTEREST_QUESTION.question}</legend>
+            {LEARNING_INTEREST_QUESTION.options.map((option) => {
+              const active = selected === option;
+              return (
+                <label
+                  key={option}
+                  className={`flex cursor-pointer items-center gap-3 rounded-lg border px-3.5 py-3 text-sm transition-colors ${
+                    active
+                      ? "border-primary bg-primary/5 font-medium text-foreground"
+                      : "border-border bg-background text-foreground hover:border-[var(--brass)]/70"
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name="learning_interest"
+                    value={option}
+                    checked={active}
+                    onChange={() => setSelected(option)}
+                    className="h-4 w-4 accent-[var(--primary)]"
+                  />
+                  <span>{option}</span>
+                </label>
+              );
+            })}
+          </fieldset>
+
+          <div className="flex flex-wrap items-center gap-3">
+            <Button
+              type="submit"
+              disabled={!selected || status === "saving"}
+              className="bg-primary text-primary-foreground hover:bg-[var(--highlight)]"
+            >
+              {status === "saving" ? "Saving..." : LEARNING_INTEREST_QUESTION.submitLabel}
+            </Button>
+            <Button type="button" variant="ghost" onClick={handleSkip}>
+              {LEARNING_INTEREST_QUESTION.skipLabel}
+            </Button>
+          </div>
+        </form>
+      )}
+    </section>
+  );
 }
 
 function ConfirmedPage() {
@@ -104,25 +222,41 @@ function ConfirmedPage() {
   const groupUrl = import.meta.env["VITE_WHATSAPP_GROUP_URL"] as string | undefined;
 
   const routerState = useRouterState({
-    select: (state) => state.location.state as unknown as { registrationId?: string },
+    select: (state) =>
+      state.location.state as unknown as {
+        registrationId?: string;
+        isNewRegistration?: boolean;
+      },
   });
+
   const [registrationId, setRegistrationId] = useState<string | undefined>(
     routerState?.registrationId,
   );
+  const [freshRegistrationId, setFreshRegistrationId] = useState<string | undefined>(
+    routerState?.isNewRegistration ? routerState?.registrationId : undefined,
+  );
   const [googleUrl, setGoogleUrl] = useState("");
+  const [chipDate, setChipDate] = useState(() => formatSessionDayMonth());
 
   useEffect(() => {
     setGoogleUrl(getSessionCalendar(webinarUrl).googleUrl);
-    if (registrationId) return;
+    setChipDate(formatSessionDayMonth());
+
     try {
-      const stored = window.sessionStorage.getItem("opp_registration_id");
-      if (stored) setRegistrationId(stored);
+      if (!registrationId) {
+        const storedId = window.sessionStorage.getItem("opp_registration_id");
+        if (storedId) setRegistrationId(storedId);
+      }
+      if (!freshRegistrationId) {
+        const storedFresh = window.sessionStorage.getItem("opp_fresh_registration_id");
+        if (storedFresh) setFreshRegistrationId(storedFresh);
+      }
     } catch {
       /* storage blocked */
     }
-  }, [webinarUrl, registrationId]);
+  }, [webinarUrl, registrationId, freshRegistrationId]);
 
-  useTrackRegistrationOnce(registrationId);
+  useTrackNewRegistrationOnce(freshRegistrationId);
 
   return (
     <div className="min-h-screen bg-background">
@@ -132,46 +266,81 @@ function ConfirmedPage() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-3xl space-y-10 px-4 py-12">
+      <main className="mx-auto max-w-3xl space-y-8 px-4 py-10 sm:py-12">
         <div>
-          <h1 className="text-[clamp(1.875rem,5vw,2.75rem)] leading-tight">Your seat is saved</h1>
+          <span className="label-caps inline-flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-[11px] font-semibold text-primary">
+            <CheckCircle2 size={13} />
+            <span>Seat Reserved</span>
+          </span>
+          <h1 className="mt-3 font-display text-[clamp(1.75rem,5vw,2.6rem)] font-bold leading-tight text-foreground">
+            You&apos;re registered for The Money Reality Masterclass
+          </h1>
+          <p className="mt-3 text-base leading-relaxed text-muted-foreground sm:text-lg">
+            Your seat is saved for{" "}
+            <strong className="text-foreground">Thursday, {chipDate} at 9:00 PM IST</strong>. Bring
+            a pen and a question about how your money decisions fit together. We use a fictional
+            household example, so you do not need to share personal documents or account details.
+          </p>
         </div>
 
-        <div className="rounded-lg border border-border bg-card p-5">
-          <p className="label-caps text-[var(--brass)]">Step 1. Done.</p>
-          <p className="mt-2 text-sm text-muted-foreground">
-            Your details are with us. The joining link is on its way by email and on WhatsApp.
+        {/* Step 1: Confirmation & Calendar */}
+        <section className="rounded-xl border border-border bg-card p-6 shadow-xs">
+          <p className="label-caps font-semibold text-[var(--brass)]">
+            Step 1. Confirmation &amp; Calendar
+          </p>
+          <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+            Your joining details are sent to your registered email address, and to WhatsApp if you
+            selected and confirmed WhatsApp reminders. Milan will share the exclusive link for the
+            One-Page Money Reality Sheet during the live session.
           </p>
 
           <div className="mt-5 border-t border-border pt-5">
-            <h2 className="text-base font-bold">Put it in your calendar</h2>
+            <h2 className="font-display text-base font-bold text-foreground">
+              Add it to your calendar
+            </h2>
             <p className="mt-1 text-sm text-muted-foreground">
-              Ninety minutes, this Saturday at 7:00 PM IST.
+              90 minutes live online • Thursday, {chipDate} at 9:00 PM IST.
             </p>
             <Button
               asChild
               variant="outline"
-              className="mt-4 w-full border-border bg-background text-primary hover:bg-card sm:w-auto"
+              className="mt-4 h-11 w-full border-border bg-background text-primary hover:bg-[var(--muted)] sm:w-auto"
             >
-              <a href={googleUrl} target="_blank" rel="noopener noreferrer">
+              <a
+                href={googleUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() =>
+                  trackEvent("add_to_calendar", {
+                    cta_location: "confirmation_page",
+                    landing_page_variant: "confirmation",
+                    session_id: sessionDateISO(),
+                  })
+                }
+              >
+                <Calendar size={16} className="mr-2" />
                 Add to Google Calendar
               </a>
             </Button>
           </div>
-        </div>
+        </section>
 
+        {/* Optional Post-Registration Single-Choice Question */}
+        <OptionalLearningInterestCard registrationId={registrationId} />
 
-
+        {/* Existing Pre-Work Question Form (preserved) */}
         <AskQuestion />
 
         {groupUrl ? (
-          <section className="rounded-lg border border-border bg-card p-5">
-            <p className="label-caps text-[var(--brass)]">Step 3.</p>
-            <h2 className="mt-2 text-lg font-bold">Join the WhatsApp group</h2>
-            <ul className="mt-4 space-y-2 text-sm text-muted-foreground">
-              <li>Reminders before the session.</li>
-              <li>The resources sent straight to you.</li>
-              <li>Somewhere to ask a question before Saturday.</li>
+          <section className="rounded-xl border border-border bg-card p-6 shadow-xs">
+            <p className="label-caps font-semibold text-[var(--brass)]">Optional Community</p>
+            <h2 className="mt-2 font-display text-lg font-bold text-foreground">
+              Join the WhatsApp group
+            </h2>
+            <ul className="mt-3 space-y-2 text-sm text-muted-foreground">
+              <li>• Reminders before the session starts.</li>
+              <li>• Educational notes sent directly to you.</li>
+              <li>• A place to ask a question before Thursday.</li>
             </ul>
             <Button asChild variant="outline" className="mt-5">
               <a href={groupUrl} target="_blank" rel="noopener noreferrer">
@@ -183,19 +352,20 @@ function ConfirmedPage() {
 
         {prepVideo ? (
           <section>
-            <h2 className="text-xl font-bold">Two minutes before Saturday</h2>
+            <h2 className="font-display text-xl font-bold text-foreground">
+              Two minutes before Thursday
+            </h2>
             <p className="mt-2 text-sm text-muted-foreground">
               A short note on how to get the most out of the session.
             </p>
             <div className="mt-4">
-              <VideoEmbed url={prepVideo} title="Two minutes before Saturday" />
+              <VideoEmbed url={prepVideo} title="Two minutes before Thursday" />
             </div>
           </section>
         ) : null}
-
       </main>
 
-      <Footer />
+      <Footer variant="minimal" />
     </div>
   );
 }
