@@ -1574,7 +1574,7 @@ function CoursePortalPage() {
                 </div>
                 <h1 className="text-3xl font-bold">The Calm Money System</h1>
                 <p className="text-sm text-muted-foreground max-w-lg mx-auto">
-                  Lifetime access to the complete 3-day recorded masterclass, 90-day implementation missions, full template pack, and direct Q&A.
+                  Build a clear picture of your finances, strengthen your financial foundations and make informed money decisions with confidence. Get lifetime access to 9 structured modules, 3 bonus courses, 22 practical tools, a 90-day implementation challenge and weekly live Q&amp;A sessions with Milan.
                 </p>
               </div>
 
