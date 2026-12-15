@@ -28,15 +28,21 @@ const STANDARD_EVENTS = new Set([
 ]);
 
 export const GOOGLE_ADS_ENABLED =
-  ((import.meta.env["VITE_GOOGLE_ADS_ENABLED"] as string | undefined) ?? "").trim() === "true";
+  ((import.meta.env["VITE_GOOGLE_ADS_ENABLED"] as string | undefined) ?? "").trim().toLowerCase() ===
+  "true";
 export const GTM_ENABLED =
-  ((import.meta.env["VITE_GTM_ENABLED"] as string | undefined) ?? "").trim() === "true";
+  ((import.meta.env["VITE_GTM_ENABLED"] as string | undefined) ?? "").trim().toLowerCase() ===
+  "true";
 export const META_ADS_ENABLED =
-  ((import.meta.env["VITE_META_ADS_ENABLED"] as string | undefined) ?? "").trim() === "true";
+  ((import.meta.env["VITE_META_ADS_ENABLED"] as string | undefined) ?? "").trim().toLowerCase() ===
+  "true";
 export const CHATGPT_ADS_ENABLED =
-  ((import.meta.env["VITE_CHATGPT_ADS_ENABLED"] as string | undefined) ?? "").trim() === "true";
+  ((import.meta.env["VITE_CHATGPT_ADS_ENABLED"] as string | undefined) ?? "")
+    .trim()
+    .toLowerCase() === "true";
 export const HOTJAR_ENABLED =
-  ((import.meta.env["VITE_HOTJAR_ENABLED"] as string | undefined) ?? "").trim() === "true";
+  ((import.meta.env["VITE_HOTJAR_ENABLED"] as string | undefined) ?? "").trim().toLowerCase() ===
+  "true";
 
 const envPixelId = ((import.meta.env["VITE_META_PIXEL_ID"] as string | undefined) ?? "").trim();
 export const META_PIXEL_ID = META_ADS_ENABLED
