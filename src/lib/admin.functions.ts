@@ -2459,6 +2459,24 @@ export const adminGetMessagingData = createServerFn({ method: "POST" })
       }
       currentSettings["whatsapp_reminders_enabled"] = waReminders;
 
+      // Check Email reminders setting
+      let emailReminders =
+        process.env["EMAIL_REMINDERS_ENABLED"] !== "false" &&
+        process.env["EMAIL_ENABLED"] !== "false";
+      try {
+        const { data: emailCfg } = await db
+          .from("app_config" as never)
+          .select("value")
+          .eq("key" as never, "email_reminders_enabled")
+          .maybeSingle();
+        if (emailCfg && (emailCfg as { value?: string }).value !== undefined) {
+          emailReminders = (emailCfg as { value?: string }).value === "true";
+        }
+      } catch {
+        /* fallback */
+      }
+      currentSettings["email_reminders_enabled"] = emailReminders;
+
       const safeQuery = async <T>(promise: PromiseLike<{ data: T | null; error: any }>): Promise<{ data: T | null }> => {
         try {
           const res = await promise;
@@ -2810,6 +2828,7 @@ export const adminToggleMessagingSettings = createServerFn({ method: "POST" })
       testEmail?: string;
       testPhone?: string;
       whatsappRemindersEnabled?: boolean;
+      emailRemindersEnabled?: boolean;
     }) => data,
   )
   .handler(async ({ data }) => {
@@ -2825,6 +2844,9 @@ export const adminToggleMessagingSettings = createServerFn({ method: "POST" })
     process.env["OPP_MESSAGING_TEST_MODE"] = String(data.testMode);
     if (data.whatsappRemindersEnabled !== undefined) {
       process.env["WHATSAPP_REMINDERS_ENABLED"] = String(data.whatsappRemindersEnabled);
+    }
+    if (data.emailRemindersEnabled !== undefined) {
+      process.env["EMAIL_REMINDERS_ENABLED"] = String(data.emailRemindersEnabled);
     }
 
     try {
@@ -2866,6 +2888,19 @@ export const adminToggleMessagingSettings = createServerFn({ method: "POST" })
             .from("app_config" as never)
             .upsert(
               { key: "whatsapp_reminders_enabled", value: String(data.whatsappRemindersEnabled) } as never,
+              { onConflict: "key" },
+            );
+        } catch {
+          // continue
+        }
+      }
+
+      if (data.emailRemindersEnabled !== undefined) {
+        try {
+          await client
+            .from("app_config" as never)
+            .upsert(
+              { key: "email_reminders_enabled", value: String(data.emailRemindersEnabled) } as never,
               { onConflict: "key" },
             );
         } catch {

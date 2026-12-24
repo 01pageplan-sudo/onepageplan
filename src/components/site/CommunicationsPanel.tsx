@@ -219,6 +219,13 @@ export function CommunicationsPanel({
     }
     return false;
   });
+  const [emailRemindersEnabled, setEmailRemindersEnabled] = useState<boolean>(() => {
+    if (typeof window !== "undefined") {
+      const saved = localStorage.getItem("opp_email_reminders_enabled");
+      if (saved !== null) return saved === "true";
+    }
+    return false;
+  });
   const [savingSettings, setSavingSettings] = useState(false);
 
   // Instant Test Message Dispatch State
@@ -319,6 +326,15 @@ export function CommunicationsPanel({
         } else if (typeof window !== "undefined") {
           const saved = localStorage.getItem("opp_whatsapp_reminders_enabled");
           if (saved !== null) setWhatsappRemindersEnabled(saved === "true");
+        }
+
+        if (s?.["email_reminders_enabled"] !== undefined && s["email_reminders_enabled"] !== null) {
+          const val = Boolean(s["email_reminders_enabled"]);
+          setEmailRemindersEnabled(val);
+          if (typeof window !== "undefined") localStorage.setItem("opp_email_reminders_enabled", String(val));
+        } else if (typeof window !== "undefined") {
+          const saved = localStorage.getItem("opp_email_reminders_enabled");
+          if (saved !== null) setEmailRemindersEnabled(saved === "true");
         }
 
         if (res.templates && res.templates.length > 0 && !selectedTemplateKey) {
@@ -477,6 +493,7 @@ export function CommunicationsPanel({
       localStorage.setItem("opp_test_recipient_email", testEmail);
       localStorage.setItem("opp_test_recipient_phone", testPhone);
       localStorage.setItem("opp_whatsapp_reminders_enabled", String(whatsappRemindersEnabled));
+      localStorage.setItem("opp_email_reminders_enabled", String(emailRemindersEnabled));
     }
 
     try {
@@ -487,6 +504,7 @@ export function CommunicationsPanel({
           testEmail,
           testPhone,
           whatsappRemindersEnabled,
+          emailRemindersEnabled,
         },
       });
       if (res.ok) {
@@ -1308,6 +1326,37 @@ export function CommunicationsPanel({
                     setWhatsappRemindersEnabled(val);
                     if (typeof window !== "undefined") {
                       localStorage.setItem("opp_whatsapp_reminders_enabled", String(val));
+                    }
+                  }}
+                />
+              </div>
+              <div className="flex items-center justify-between pt-3 border-t border-border/60">
+                <div>
+                  <div className="flex items-center gap-2">
+                    <Label htmlFor="toggle-email-reminders" className="text-xs font-bold text-foreground">
+                      Automated Email Reminders
+                    </Label>
+                    <span
+                      className={`text-[10px] px-1.5 py-0.5 rounded font-medium ${
+                        emailRemindersEnabled
+                          ? "bg-emerald-500/10 text-emerald-600 border border-emerald-500/20"
+                          : "bg-rose-500/10 text-rose-600 border border-rose-500/20"
+                      }`}
+                    >
+                      {emailRemindersEnabled ? "Active" : "Disabled"}
+                    </span>
+                  </div>
+                  <p className="text-[11px] text-muted-foreground mt-0.5">
+                    Controls all automated webinar email reminders, follow-ups, nurture sequences, and upgrade reminders. Transactional confirmations remain active.
+                  </p>
+                </div>
+                <Switch
+                  id="toggle-email-reminders"
+                  checked={emailRemindersEnabled}
+                  onCheckedChange={(val) => {
+                    setEmailRemindersEnabled(val);
+                    if (typeof window !== "undefined") {
+                      localStorage.setItem("opp_email_reminders_enabled", String(val));
                     }
                   }}
                 />

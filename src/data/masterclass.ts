@@ -17,7 +17,7 @@ export const SITE_URL = "https://www.onepageplan.in";
 
 export const GOOGLE_ADS_ID = "AW-18508823802";
 export const GOOGLE_ADS_CONVERSION_SEND_TO = "AW-18508823802/wH2bCP6fsZodEPr52PlE";
-export const SEBI_REGISTRATION_NUMBER = "INA000023621";
+export const SEBI_REGISTRATION_NUMBER = "INA000023700";
 export const WHATSAPP_CONSENT_WORDING =
   "I agree to receive my Masterclass joining link and session reminders from OnePagePlan on WhatsApp.";
 export const WHATSAPP_CONSENT_VERSION = "whatsapp_joining_reminders_v2";
@@ -274,7 +274,7 @@ export const PRESENTER_DETAIL = {
   ],
   disclosureTitle: "Professional Background and Regulatory Disclosure",
   disclosureParagraphs: [
-    "Milan Dodhia is individually registered with the Securities and Exchange Board of India (SEBI) as a Part-time Investment Adviser, Registration No. INA000023621.",
+    "Milan Dodhia is individually registered with the Securities and Exchange Board of India (SEBI) as a Part-time Investment Adviser, Registration No. INA000023700.",
     "His investment advisory practice is conducted independently through Milanaire.me.",
     "OnePagePlan.in is a separate financial education initiative focused on financial literacy, money management and DIY learning.",
     "The Money Reality Masterclass and the Silver, Gold and Diamond programmes are educational offerings. Participation does not constitute personalised investment advice or establish an investment adviser-client relationship.",
@@ -366,7 +366,7 @@ export const FAQ_ITEMS = [
   },
   {
     q: "Is OnePagePlan.in registered with SEBI?",
-    a: "OnePagePlan.in is a separate financial education initiative. Milan Dodhia is individually registered with the Securities and Exchange Board of India (SEBI) as a Part-time Investment Adviser, Registration No. INA000023621. His investment advisory practice is conducted independently through Milanaire.me.",
+    a: "OnePagePlan.in is a separate financial education initiative. Milan Dodhia is individually registered with the Securities and Exchange Board of India (SEBI) as a Part-time Investment Adviser, Registration No. INA000023700. His investment advisory practice is conducted independently through Milanaire.me.",
   },
   {
     q: "Does attending the Masterclass make me an advisory client?",
@@ -401,7 +401,7 @@ export const FAQ_ITEMS = [
 export const FOOTER_DISCLOSURE = {
   heading: "Educational and Regulatory Disclosure",
   paragraphs: [
-    "Milan Dodhia is individually registered with the Securities and Exchange Board of India (SEBI) as a Part-time Investment Adviser, Registration No. INA000023621.",
+    "Milan Dodhia is individually registered with the Securities and Exchange Board of India (SEBI) as a Part-time Investment Adviser, Registration No. INA000023700.",
     "His investment advisory practice is conducted independently through Milanaire.me.",
     "OnePagePlan.in is a separate financial education initiative focused on financial literacy, money management and DIY learning.",
     "The Money Reality Masterclass and the Silver, Gold and Diamond programmes are educational offerings. Participation does not constitute personalised investment advice or establish an investment adviser-client relationship.",

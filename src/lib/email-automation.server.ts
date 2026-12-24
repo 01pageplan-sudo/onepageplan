@@ -403,12 +403,41 @@ export function firstName(fullName: string) {
   return fullName.trim().split(/\s+/)[0] || "there";
 }
 
+export async function isEmailRemindersDisabled(db: PublicServerClient): Promise<boolean> {
+  if (
+    process.env["EMAIL_ENABLED"] === "false" ||
+    process.env["EMAIL_REMINDERS_ENABLED"] === "false"
+  ) {
+    return true;
+  }
+
+  try {
+    const { data: cfgRow } = await db
+      .from("app_config" as never)
+      .select("value")
+      .eq("key" as never, "email_reminders_enabled")
+      .maybeSingle();
+
+    if (cfgRow && (cfgRow as { value?: string }).value === "false") {
+      return true;
+    }
+  } catch {
+    /* fallback to env */
+  }
+
+  return false;
+}
+
 /** Sends up to `limit` due emails. Safe to call repeatedly. */
 export async function sendDueEmails(
   db: PublicServerClient,
   limit = 25,
   override?: string | undefined,
 ) {
+  if (await isEmailRemindersDisabled(db)) {
+    return { claimed: 0, sent: 0, failed: 0, skippedDisabled: true };
+  }
+
   const password = adminPassword(override);
   const settings = await loadSettings(db, password);
   const overrides = await loadOverrides(db, password);
@@ -565,8 +594,11 @@ export async function runDispatch(
   options?: { forceTemplate?: "reminder-15m" | "live" | "reminder-2h" | string },
 ) {
   const db = createPublicServerClient();
-  const queued = await scheduleSequence(db, password);
-  const result = await sendDueEmails(db, limit, password);
+  const emailDisabled = await isEmailRemindersDisabled(db);
+  const queued = emailDisabled ? 0 : await scheduleSequence(db, password);
+  const result = emailDisabled
+    ? { claimed: 0, sent: 0, failed: 0, skippedDisabled: true }
+    : await sendDueEmails(db, limit, password);
   const whatsapp = await dispatchDueWebinarWhatsAppReminders(db, password, options);
   return { queued, ...result, whatsapp };
 }

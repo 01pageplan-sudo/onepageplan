@@ -432,14 +432,24 @@ export async function processPendingMessages(limit = 25): Promise<{
     process.env["WHATSAPP_REMINDERS_ENABLED"] !== "false" &&
     process.env["WHATSAPP_ENABLED"] !== "false";
 
+  let emailRemindersActive =
+    process.env["EMAIL_REMINDERS_ENABLED"] !== "false" &&
+    process.env["EMAIL_ENABLED"] !== "false";
+
   try {
-    const { data: waCfg } = await db
+    const { data: cfgRows } = await db
       .from("app_config" as never)
-      .select("value")
-      .eq("key" as never, "whatsapp_reminders_enabled")
-      .maybeSingle();
-    if (waCfg && (waCfg as any).value !== undefined) {
-      waRemindersActive = (waCfg as any).value === "true";
+      .select("key, value")
+      .in("key" as never, ["whatsapp_reminders_enabled", "email_reminders_enabled"] as never);
+    if (Array.isArray(cfgRows)) {
+      for (const row of cfgRows as Array<{ key?: string; value?: string }>) {
+        if (row.key === "whatsapp_reminders_enabled" && row.value !== undefined) {
+          waRemindersActive = row.value === "true";
+        }
+        if (row.key === "email_reminders_enabled" && row.value !== undefined) {
+          emailRemindersActive = row.value === "true";
+        }
+      }
     }
   } catch {
     /* fallback */
@@ -507,7 +517,28 @@ export async function processPendingMessages(limit = 25): Promise<{
     }
 
     // 3. Dispatch by channel
+    const tplKeyLower = String(msg.template_key || "").toLowerCase();
+    const isReminder =
+      msg.category === "marketing" ||
+      tplKeyLower.includes("reminder") ||
+      tplKeyLower.includes("live_now") ||
+      tplKeyLower.includes("missed") ||
+      tplKeyLower.includes("late_entry") ||
+      tplKeyLower.includes("nurture") ||
+      tplKeyLower.includes("post_session") ||
+      tplKeyLower.includes("follow_up");
+
     if (msg.channel === "email") {
+      if (isReminder && !emailRemindersActive) {
+        console.log(`[Email Reminders] Email reminder ${msg.template_key} skipped because reminders are disabled.`);
+        await db.from("scheduled_messages" as never).update({
+          status: "skipped",
+          skip_reason: "email_reminders_disabled",
+        } as never).eq("id" as never, msg.id);
+        skipped++;
+        continue;
+      }
+
       const emailRes = await sendEmailViaResend({
         to: recipientEmail,
         subject: subjectRendered,
@@ -554,12 +585,6 @@ export async function processPendingMessages(limit = 25): Promise<{
       }
 
       // Check if WhatsApp reminders are disabled
-      const isReminder =
-        msg.category === "marketing" ||
-        msg.template_key.toLowerCase().includes("reminder") ||
-        msg.template_key.toLowerCase().includes("live_now") ||
-        msg.template_key.toLowerCase().includes("missed");
-
       if (isReminder && !waRemindersActive) {
         console.log(`[WhatsApp Reminders] WhatsApp reminder ${msg.template_key} skipped because reminders are disabled.`);
         await db.from("scheduled_messages" as never).update({

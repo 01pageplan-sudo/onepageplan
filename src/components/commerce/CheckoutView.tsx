@@ -896,7 +896,7 @@ export function CheckoutView({ product, isUpgrade = false, pagePath }: CheckoutV
               educational services fall outside the purview of SEBI. Complaints relating to these
               educational services cannot be raised with SEBI. Milan Dodhia is individually
               registered with SEBI as a Part-time Investment Adviser (Registration No.
-              INA000023621), and his investment advisory practice is conducted independently
+              INA000023700), and his investment advisory practice is conducted independently
               through Milanaire.me.
             </div>
 
